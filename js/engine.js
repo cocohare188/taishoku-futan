@@ -5,7 +5,7 @@
 })(typeof window !== 'undefined' ? window : globalThis, function (rules) {
   'use strict';
   const known = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
-  const num = (v, label) => { if (!known(v)) throw new RangeError(label + 'は0以上の数値で入力してください。'); return v; };
+  const num = (v, label) => { if (!known(v)) throw new RangeError(label + 'を0以上の数字で入れてください（例：3000000）。'); return v; };
   const floor = (v, unit = 1) => Math.floor((v + 1e-7) / unit) * unit;
   const sum = xs => xs.reduce((s, x) => s + x, 0);
   const yen = v => v.toLocaleString('ja-JP') + '円';
@@ -52,7 +52,7 @@
   function kokuhoAnnual(p) {
     const r = rules.kokuho['2026'], year = p.year || 2026;
     const rates = p.rates || r.tokyo23[p.ward] || r.tokyo23.standard;
-    if (!rates || !Array.isArray(p.members) || !p.members.length) throw new RangeError('国保の料率・加入者を確認してください。');
+    if (!rates || !Array.isArray(p.members) || !p.members.length) throw new RangeError('国民健康保険の割合や、入る方の情報をもう一度確認してみてください。');
     const members = p.members.map(m => ({...m, assessed: num(m.income,'給与所得') * (p.involuntary && m.isSelf && (p.retirementAge ?? m.age) <= r.involuntaryMaxAge ? r.hijihatsuRate : 1)}));
     const assessmentIncome = sum(members.map(m=>m.assessed)) + (p.householderIncome || 0);
     const salaried = Math.max(1,members.filter(m=>(m.salaryRevenue ?? m.income)>0).length);
@@ -61,7 +61,7 @@
     const parts = {};
     for (const id of ['medical','support','care','child']) {
       const rate = rates[id];
-      if (!rate) throw new RangeError('国保の4区分の料率を入力してください。');
+      if (!rate) throw new RangeError('国民健康保険の4つの区分それぞれに、割合を入れてください。');
       ['rate','perCapita','perHousehold','cap'].forEach(k=>num(rate[k],'国保料率・金額'));
       const targets = id === 'care' ? members.filter(m=>m.age>=r.careMinAge && m.age<=r.careMaxAge) : members;
       const basis = sum(targets.map(m=>Math.max(0,m.assessed-r.kisoKojo)));
@@ -75,7 +75,7 @@
     return {total:sum(Object.values(parts).map(x=>x.amount)),parts,reduction,assessmentIncome,year,rateYear:2026,needsCheck:year!==2026};
   }
   function niniKeizokuMonthly(p) {
-    if (civil(p.employer)) return known(p.kyosaiMonthly) ? {status:'likely',amount:p.kyosaiMonthly,care:null,notes:['共済入力額は介護分等を含む総額とします。']} : {status:'check',amount:null,care:null,notes:['共済に確認：任意継続掛金の月額が未入力です。']};
+    if (civil(p.employer)) return known(p.kyosaiMonthly) ? {status:'likely',amount:p.kyosaiMonthly,care:null,notes:['入力した共済の金額は、介護分なども含めた合計として計算しています。']} : {status:'check',amount:null,care:null,notes:['共済に確認しましょう。辞めたあとも続ける場合の月額が、まだ分かっていません。']};
     const r = rules.kyokaiKenpo['2026'];
     const fallback = p.employer==='kumiai' && (!known(p.unionRate)||!known(p.unionCap));
     const healthRate = p.employer==='kumiai' && !fallback ? p.unionRate : r.prefRates[p.pref || '東京'];
@@ -86,7 +86,7 @@
     const rate = healthRate+r.kodomoShienRate+careRate;
     // 50銭ちょうどは切捨て。浮動小数点誤差を除いてから判定。
     const rounded = x => Math.ceil(Number(x.toFixed(8))-0.5);
-    return {status:fallback?'check':'likely',amount:rounded(basis*rate/100),basis,stdMonthly,cap,rate,healthRate,care:rounded(basis*careRate/100),notes:[...(fallback?['組合の率・上限が不明のため協会けんぽで概算。']:[]),...(!known(p.stdMonthly)?['標準報酬月額は額面月給を等級表に当てはめた推定。']:[])]};
+    return {status:fallback?'check':'likely',amount:rounded(basis*rate/100),basis,stdMonthly,cap,rate,healthRate,care:rounded(basis*careRate/100),notes:[...(fallback?['組合の割合・上限が分からないため、協会けんぽの数字で概算しています。']:[]),...(!known(p.stdMonthly)?['標準報酬月額（保険料を決める月給の区分）は、税金などが引かれる前の月給から目安を出しています。']:[])]};
   }
   function nenkinMonths(p) {
     const targetYear = p.targetYear ?? p.retireYear+1;
@@ -117,27 +117,27 @@
     const socialEstimate = !known(a.socialPaid);
     const paid = socialEstimate ? floor(a.income*rules.estimates.socialRate) : a.socialPaid;
     const notes = [
-      '再就職せず、退職翌月1日から同じ健康保険を続ける前提です。扶養の認定・軽減の適用は窓口で確定します。',
-      '年齢は退職時年齢＋経過月数÷12の整数部分で概算（退職月を誕生月相当とする上限寄りの計算）。実際の誕生月で介護・年金額は変わります。',
-      '国保は実際の納期ではなく加入月に配分した月割額です。納期・納付回数は自治体で異なります。',
-      '来年度の国保料率は毎年4〜6月に決まります。未収録年度は2026年度の料率・低所得軽減基準で計算。任意継続も2026年度の料率で計算しています。',
-      '2027年度以降の国民年金は未発表として月17,920円を使用（毎年1月ごろ発表）。',
-      '2026年分の給与所得控除の最低額74万円・220万円区切りを使用（住民税の区切りは要確認）。2027年分以降は最新の版で計算します。',
-      '失業手当・傷病手当金は非課税。退職金は分離課税で退職時に天引き済みとして含めません。850万円超の一部に適用される所得金額調整控除は扱いません。',
-      '住民税の非課税判定は東京23区など1級地の目安。他地域や扶養条件は市区町村に確認してください。',
-      '国保は本人を世帯主と仮定。配偶者の給与収入は両年同額、扶養の子どもは所得0として試算します。',
+      'しばらく再就職せず、退職の翌月1日から、選んだ健康保険を続けるものとして計算しています。家族の保険に入れるか、保険料が安くなるかは窓口で確認してください。',
+      '年齢は、退職から12か月たつごとに1歳加えて計算しています。退職月を誕生月の代わりにしているため、対象月数は多めになることがあります。実際の誕生月によって、介護保険や年金の金額は変わります。',
+      '国民健康保険は、加入する月ごとに金額を分けて表示しています。実際に払う月や回数は、市区町村によって異なります。',
+      '国民健康保険の割合は、毎年4〜6月に決まります。このアプリにない年度は、2026年度の割合と、所得が少ない方の保険料を軽くする基準で計算しています。任意継続も2026年度の割合を使っています。',
+      '2027年度以降の国民年金は、このアプリでは月17,920円で計算しています。実際の年度の金額は、年金事務所で確認してください。',
+      'お給料から差し引ける金額（給与所得控除）は、2026年分の最低74万円・収入220万円の区切りを使っています。住民税の区切りは確認が必要です。2027年分以降も、このアプリにある最新の表で計算します。',
+      '失業手当や傷病手当金には税金がかかりません。退職金の税金は、退職時に別に差し引かれたものとして、この合計には入れません。お給料が850万円を超える方の一部が使える「所得金額調整控除」は計算に入れていません。',
+      '住民税がかからないかどうかは、東京23区などの基準で目安を出しています。ほかの地域の基準や、家族の扶養の条件は、市区町村に確認してください。',
+      '国民健康保険は、あなたが世帯主として計算しています。お相手のお給料は前の年も同じ金額、扶養に入っているお子さんの所得は0円としています。',
       '退職した年に、退職後に払う健康保険料（合計に使った選び方）と国民年金保険料も、住民税の社会保険料控除に入れています。実際に払った額で控除は変わります。'
     ];
     if (socialEstimate) notes.push('給与から引かれた社会保険料は給与収入×15%＝'+yen(paid)+'と推定しました。');
     if (!known(a.priorTax)) notes.push('退職した年度の住民税は、退職前年の給与収入から推定しました（社会保険料は収入の15%、扶養控除は入力どおり）。住民税決定通知書の年税額を入れると正確になります。');
-    if (a.spouseDeduction==='unknown') notes.push('配偶者控除が分からないため「いいえ」として計算。');
+    if (a.spouseDeduction==='unknown') notes.push('配偶者控除（お相手を養う方の税金を軽くするしくみ）が分からないため、「いいえ」として計算しています。');
     if (a.age===59 || (a.spouse&&a.spouseDependent&&a.spouseAge===59)) notes.push('59歳の人の年金は60歳になるまで。誕生日が不明のため退職から最大12か月未満の対象月を上限として試算します。');
     if (M<4) notes.push('1〜3月に退職した場合、退職した年の1〜3月分の国保は本来2年前の所得で計算しますが、退職前年の所得で概算しています。');
-    if (Object.values(children).some(x=>x>0)) notes.push('子どもの年齢区分は入力時のまま固定。2027年度以降の5割軽減は18歳未満として試算し、18歳到達年度末までの対象者は窓口で確認してください。');
+    if (Object.values(children).some(x=>x>0)) notes.push('お子さんの年齢の区分は、入力したままで計算しています。2027年度以降の5割軽減は18歳未満として試算し、18歳到達年度末までの対象者は窓口で確認してください。');
     if (a.familyHealth==='unknown') notes.push('家族の扶養に入れるか不明のため、0円の候補は合計に含めていません。');
     const healthNotes = [
-      '任意継続は退職日の翌日から20日以内の申出・退職前に継続2か月以上の加入が必要。最長2年。被扶養者の追加保険料はありません。',
-      '家族の扶養は年収見込み130万円未満（60歳以上180万円未満）。失業手当日額3,612円以上（60歳以上5,000円以上）は受給中に扶養になれないことが多く、最終判断は家族の健保です。',
+      '任意継続（辞めたあとも今の健康保険を最長2年続けるしくみ）は、退職日の翌日から20日以内に申し込みます。退職前に続けて2か月以上入っている必要があります。扶養の家族の分は、保険料が追加されません。',
+      '家族の健康保険に入る目安は、これからの年収が130万円未満（60歳以上は180万円未満）です。失業手当日額3,612円以上（60歳以上5,000円以上）は受給中に扶養になれないことが多く、最終判断は家族の健保です。',
       a.employer==='kumiai'?'健康保険組合の率は、健康保険の本体の率として入力してください。子ども・子育て支援金0.23%と、40〜64歳の介護保険1.62%を加えて計算します。':civil(a.employer)?'共済の掛金は、介護分なども含めた月額の総額として扱います。':''
     ];
     const membersFor = (year,month,incomeYear) => {
@@ -178,7 +178,7 @@
     const startFiscal=M+1>12?Y+1:(M+1<4?Y-1:Y);
     const health=healthFor(targetYear,involuntary), pension=pensionFor(targetYear);
     const options=[{id:'kokuho',title:'国民健康保険'+(involuntary?'（会社都合などの軽減あり）':''),status:'check',eligible:true,...health.kokuho},{id:'nini',title:civil(a.employer)?'共済の任意継続':'任意継続',eligible:true,...health.nini}];
-    if(a.reason==='unknown') { const reduced=healthFor(targetYear,true);options.push({id:'kokuho-reduced',title:'国民健康保険（会社都合などの軽減あり・参考）',status:'check',eligible:false,...reduced.kokuho}); notes.push('退職理由が不明のため国保軽減あり／なしを比較。主合計は軽減なしで選びます。'); }
+    if(a.reason==='unknown') { const reduced=healthFor(targetYear,true);options.push({id:'kokuho-reduced',title:'国民健康保険（会社都合などの軽減あり・参考）',status:'check',eligible:false,...reduced.kokuho}); notes.push('辞める理由がまだ分からないので、国民健康保険が安くなる場合も参考に表示しています。合計には、軽減を使わない場合の金額で比べた候補を使っています。'); }
     if(a.familyHealth==='yes') options.push({id:'dependent',title:'家族の扶養（認定される場合）',total:0,schedule:Array(12).fill(0),status:'check',eligible:true});
     options.sort((a,b)=>(a.total??Infinity)-(b.total??Infinity));
     const selectedHealth=options.filter(x=>x.eligible&&x.total!=null)[0];
@@ -186,7 +186,7 @@
     const postHealth=healthFor(Y,involuntary), postPension=pensionFor(Y);
     const postRetirementSocial=(selectedHealth.id==='dependent'?0:selectedHealth.id==='nini'?postHealth.nini.total:postHealth.kokuho.total)+postPension.total;
     const current=juminzeiAnnual({income:a.income,yearOfIncome:Y,socialPaid:paid+postRetirementSocial,spouseDeduction:a.spouseDeduction,dependents:deps,taxDependentCount:a.taxDependentCount});
-    if(current.income>rules.juminzei.basicIncomeMax) notes.push('合計所得2,400万円超の基礎控除縮小表は仕様未収録。基礎控除0で概算しており要確認です。');
+    if(current.income>rules.juminzei.basicIncomeMax) notes.push('合計の所得が2,400万円を超える方の詳しい控除表は、このアプリに入っていません。基礎控除（税金の計算で差し引く金額）を0円として目安を出しているため、窓口で確認してください。');
     const T0=known(a.priorTax)?a.priorTax:juminzeiAnnual({income:a.priorIncome,yearOfIncome:Y-1,socialPaid:floor(a.priorIncome*rules.estimates.socialRate),spouseDeduction:a.spouseDeduction,dependents:deps,taxDependentCount:a.taxDependentCount}).total;
     const residual=M<=5?0:floor(T0*5/12);
     const retiredYearRemainder=M<=5?floor(T0*(5-M)/12):floor(T0*(17-M)/12);
@@ -198,7 +198,7 @@
       return {year:targetYear,month,residentTax,healthInsurance,nationalPension,total:residentTax+healthInsurance+nationalPension};
     });
     const khBreakdown = health.kokuho.details.filter((d,i,all)=>i===0||d.fiscal!==all[i-1].fiscal||d.annual.total!==all[i-1].annual.total).flatMap(d=>[
-      d.fiscal+'年度（'+d.month+'月時点）：前年給与所得による年額 '+yen(d.annual.total)+'、低所得軽減 '+Math.round(d.annual.reduction*100)+'%。',
+      d.fiscal+'年度（'+d.month+'月時点）：前年給与所得による年額 '+yen(d.annual.total)+'、所得が少ない方の割引 '+Math.round(d.annual.reduction*100)+'%。',
       ...Object.entries(d.annual.parts).map(([id,p])=>({medical:'医療',support:'支援',care:'介護',child:'子ども'}[id])+'：min('+yen(p.basis)+' × '+p.rate+'% ＋ ('+yen(p.perCapita)+' × '+p.weightedCount+'人 ＋ '+yen(p.perHousehold)+') × '+Math.round((1-d.annual.reduction)*100)+'%, 限度'+yen(p.cap)+') → '+yen(p.amount)+'（100円未満切捨て）')
     ]);
     const niniBreakdown=health.nini.details.filter((d,i,all)=>i===0||d.amount!==all[i-1].amount).map(d=>d.amount==null?'共済に確認（未入力）':d.basis!=null?d.month+'月時点：min(標準報酬 '+yen(d.stdMonthly)+', 上限 '+yen(d.cap)+') × '+d.rate.toFixed(2)+'% ＝ 月'+yen(d.amount)+'（介護分 '+yen(d.care)+'）': '共済入力額 月'+yen(d.amount));
@@ -213,9 +213,9 @@
         M<=5?'1〜5月に退職すると、'+Y+'年度分の残りは最後の給与・退職金から一括で引かれ、'+Y+'年中に払い終わります。':'6〜12月に退職すると、'+Y+'年度分の残りは自分で納めます（翌年に払う分は年額の5/12で計算）。申し出れば最後の給与から一括で引いてもらえる場合もあります。',
         '実際の納め方・納期は、市区町村から届く通知書で確認してください。'
       ],'市区町村の住民税（課税）担当',Y+'年'+M+'月に退職し、しばらく再就職しない予定です。'+(M>=6?Y+'年度分の住民税の残りは、いつ、どう納めればよいですか。':'')+targetYear+'年度の住民税は、いくらぐらいで、いつ何回に分けて払うことになりますか。収入が減ったときの減免制度はありますか。',source(5,6)),
-      card('health','健康保険（比較）',selectedHealth.total,['合計に採用：'+selectedHealth.title+' '+yen(selectedHealth.total),'国保：各年度の年額 × 対象月数 ÷12（円未満切捨て）。年齢が変わる月はその月の年額で再計算。',...khBreakdown,...niniBreakdown], '国保は加入月に月割表示（実際の納期は自治体へ）。任意継続は毎月払い、最長2年です。',healthNotes.filter(Boolean).concat(health.nini.details.flatMap(d=>d.notes||[]).filter((s,i,arr)=>arr.indexOf(s)===i)),'市区町村の国民健康保険の窓口と、'+(civil(a.employer)?'共済組合':a.employer==='kumiai'?'健康保険組合':'協会けんぽ'),Y+'年'+M+'月に退職します。国民健康保険に入った場合の'+targetYear+'年度の保険料の目安と、使える軽減（会社都合などで辞めた人の軽減を含む）を教えてください。あわせて'+(civil(a.employer)?'共済組合':a.employer==='kumiai'?'健康保険組合':'協会けんぽ')+'に、任意継続にした場合の月額と申込みの期限を聞いて比べたいです。',source(1,2,3,4,8,9,10)),
-      card('pension','国民年金',pension.total,['月'+yen(rules.kokuminNenkin['2026'])+' × 本人'+pension.self.months+'か月 ＋ 配偶者'+pension.spouse.months+'か月 ＝ '+yen(pension.total)],'20〜59歳の対象月ごと。通常の納付期限は翌月末（この表は対象月への配分）。',['本人の第3号だった配偶者も第1号への変更が必要。家族の健保扶養に入るだけでは年金の第3号になるとは限りません。','失業を理由とする免除・納付猶予の特例を申請できます。退職を証明する書類が必要。全額免除なら0円。前納割引あり。'],'市区町村の国民年金の窓口、または年金事務所',Y+'年'+M+'月に退職します。国民年金への切り替えに必要な書類と、失業を理由とした保険料の免除・納付猶予を使えるかを教えてください。'+(a.spouse&&a.spouseDependent?'扶養していた配偶者の手続きも教えてください。':''),source(0)),
-      card('other','その他の税・保険料',null,['40〜64歳の介護保険料は健康保険に含めて計算済み。65歳以上は市区町村の第1号保険料が別途必要（合計に未算入）。','年途中退職で年末調整を受けていない場合、翌年の確定申告で所得税が還付されることがあります。退職した年の源泉徴収票を取っておいてください。','退職所得の受給に関する申告書を提出していれば退職金の税は退職時に精算済みとします。','収入が大きく減った人向けの住民税・国保減免は自治体ごとに確認。'],'所得税は翌年の確定申告、減免申請は各自治体の期限まで。',['その他の還付・減免・65歳以上の介護保険料の金額は計算しません。'],'税務署',Y+'年の途中で退職し、年末調整を受けていません。確定申告で所得税が戻るか確かめたいので、必要な書類を教えてください。',source(7,5,2))
+      card('health','健康保険（比較）',selectedHealth.total,['合計に採用：'+selectedHealth.title+' '+yen(selectedHealth.total),'国民健康保険は、年度ごとの年額 × 加入する月数 ÷12で計算します（1円未満は切り捨てます）。年齢が変わる月は、その年齢で計算し直します。',...khBreakdown,...niniBreakdown], '国民健康保険は、加入する月ごとの目安です。実際に払う月は市区町村に確認してください。任意継続は毎月払いで、最長2年です。',healthNotes.filter(Boolean).concat(health.nini.details.flatMap(d=>d.notes||[]).filter((s,i,arr)=>arr.indexOf(s)===i)),'市区町村の国民健康保険の窓口と、'+(civil(a.employer)?'共済組合':a.employer==='kumiai'?'健康保険組合':'協会けんぽ'),Y+'年'+M+'月に退職します。国民健康保険に入った場合の'+targetYear+'年度の保険料の目安と、使える軽減（会社都合などで辞めた人の軽減を含む）を教えてください。あわせて'+(civil(a.employer)?'共済組合':a.employer==='kumiai'?'健康保険組合':'協会けんぽ')+'に、任意継続にした場合の月額と申込みの期限を聞いて比べたいです。',source(1,2,3,4,8,9,10)),
+      card('pension','国民年金',pension.total,['月'+yen(rules.kokuminNenkin['2026'])+' × 本人'+pension.self.months+'か月 ＋ 配偶者'+pension.spouse.months+'か月 ＝ '+yen(pension.total)],'20〜59歳の対象になる月の分を、通常は翌月末までに払います。この画面では、対象になる月ごとに分けています。',['あなたの扶養で年金を払っていなかったお相手（第3号）も、自分で払う区分（第1号）への変更が必要です。家族の健康保険に入れても、年金まで扶養になるとは限りません。','失業した方は、年金の支払いを減らしたり、待ってもらったりする制度を申し込めます。退職を証明する書類が必要です。全額免除が認められれば0円です。まとめて先に払うと割引もあります。'],'市区町村の国民年金の窓口、または年金事務所',Y+'年'+M+'月に退職します。国民年金への切り替えに必要な書類と、失業を理由とした保険料の免除・納付猶予を使えるかを教えてください。'+(a.spouse&&a.spouseDependent?'扶養していた配偶者の手続きも教えてください。':''),source(0)),
+      card('other','その他の税・保険料',null,['40〜64歳の介護保険料は、健康保険に含めています。65歳以上の介護保険料は、市区町村に別に払います。この合計には含めていません。','年途中退職で年末調整を受けていない場合、翌年の確定申告で所得税が還付されることがあります。退職した年の源泉徴収票を取っておいてください。','「退職所得の受給に関する申告書」を出している場合は、退職金の税金は退職時に支払い済みとして計算しています。','収入が大きく減った方は、住民税や国民健康保険料を減らせることがあります。お住まいの市区町村に聞いてみてください。'],'所得税は翌年の確定申告で精算します。税金や保険料を減らしてもらう申込みは、市区町村の期限を確認してください。',['その他の還付・減免・65歳以上の介護保険料の金額は計算しません。'],'税務署',Y+'年の途中で退職し、年末調整を受けていません。確定申告で所得税が戻るか確かめたいので、必要な書類を教えてください。',source(7,5,2))
     ];
     const total=sum(schedule.map(m=>m.total));
     return {year:targetYear,headline:{total,monthlyAverage:floor(total/12),healthOption:selectedHealth.id,healthLabel:selectedHealth.title},cards,schedule,healthOptions:options.map(o=>({...o,monthlyAverage:o.total==null?null:floor(o.total/12)})),selectedHealth,tax,pension,notes,checkPoints:cards.flatMap(c=>c.checkPoints),dataCheckedAt:rules.dataCheckedAt};
