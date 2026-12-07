@@ -24,7 +24,7 @@ python3 -m http.server 8000
 - `tests/engine.test.js`：Node標準テスト。
 - `docs/superpowers/plans/2026-12-07-implementation.md`：実装計画・解釈。
 
-`/Users/naoki/taishoku-kyufu` は参照だけに使用し、等級表50行と `estimateStdMonthly(rules, monthlyPay)` のロジック、CSSを流用しています。
+`taishoku-kyufu` は参照だけに使用し、等級表50行と `estimateStdMonthly(rules, monthlyPay)` のロジック、CSSを流用しています。
 
 ## 検算
 
