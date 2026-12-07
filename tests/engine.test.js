@@ -218,3 +218,36 @@ test('非自発軽減は離職翌日の年度から翌年度末まで（1月退�
 test('一覧にない区のキーでも23区標準の料率で計算する', () => {
   assert.doesNotThrow(() => E.evaluate({...hb,retireYear:2026,retireMonth:9,age:55,priorIncome:6000000,income:4500000,stdMonthly:500000,reason:'jiko',ward:'shinjuku'}));
 });
+
+// 退職金：docs/retirement-pay.md の手計算値。既存の検算は変更しない。
+const retirementBase={gross:20000000,serviceYears:30,serviceMonths:0,officerShort:false,disability:false,declaration:'yes'};
+const retirementCases=[
+  ['R1',{},[15000000,2500000,155702,250000,405702,19594298],'standard',30],
+  ['R2',{gross:5000000,serviceYears:3,serviceMonths:4},[1600000,1900000,96995,190000,286995,4713005],'shortTerm',4],
+  ['R3',{gross:5000000,serviceYears:4,officerShort:true},[1600000,3400000,257802,340000,597802,4402198],'officerShort',4],
+  ['R4',{gross:3000000,serviceYears:10},[4000000,0,0,0,0,3000000],'standard',10],
+  ['R5',{gross:1000000,serviceYears:0,serviceMonths:6},[800000,100000,5105,10000,15105,984895],'shortTerm',1],
+  ['R6',{disability:true},[16000000,2000000,104652,200000,304652,19695348],'standard',30],
+  ['R7',{declaration:'no'},[15000000,2500000,155702,250000,405702,19594298],'standard',30]
+];
+for(const [id,extra,expected,method,years] of retirementCases) test(id+'：退職金の手計算',()=>{
+  const r=E.retirementPayTax({...retirementBase,...extra});
+  assert.deepEqual([r.deduction,r.taxableIncome,r.incomeTax,r.residentTax.total,r.totalTax,r.net],expected);
+  assert.equal(r.method,method);assert.equal(r.serviceYearsRounded,years);
+  if(id==='R1')assert.deepEqual(r.residentTax,{city:150000,pref:100000,total:250000});
+  if(id==='R7'){assert.equal(r.withheldIfNoDeclaration,4084000);assert.equal(r.refundEstimate,3928298);}
+});
+test('退職金は検算Aの合計・既存カード・月別に加算しない',()=>{
+  const a={...hb,retireYear:2026,retireMonth:9,age:55,priorIncome:6000000,income:4500000,stdMonthly:500000,socialPaid:700000,reason:'jiko',priorTax:300000,ward:'standard'};
+  const before=E.evaluate(a),after=E.evaluate({...a,retirementPay:'yes',retirementGross:20000000,serviceYears:30,serviceMonths:0,declaration:'yes'});
+  assert.equal(after.headline.total,930920);assert.equal(after.retirementPay.totalTax,405702);
+  for(const key of ['headline','cards','schedule'])assert.deepEqual(after[key],before[key]);
+  for(const retirementPay of ['no','unknown',undefined])assert.equal(E.evaluate({...a,retirementPay}).retirementPay,null);
+});
+test('退職金のゼロ・千円未満切捨て・申告書不明・入力の検証',()=>{
+  assert.equal(E.retirementPayTax({...retirementBase,gross:0}).net,0);
+  assert.equal(E.retirementPayTax({...retirementBase,gross:20001999}).taxableIncome,2500000);
+  const r=E.retirementPayTax({...retirementBase,declaration:'unknown'});
+  assert.equal(r.totalTax,405702);assert.ok(r.notes.some(n=>n.includes('「出す」')));
+  for(const extra of [{gross:-1},{gross:1.5},{serviceMonths:12},{serviceYears:-1}])assert.throws(()=>E.retirementPayTax({...retirementBase,...extra}),RangeError);
+});

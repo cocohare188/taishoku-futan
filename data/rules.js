@@ -9,6 +9,14 @@
       '2025': { brackets: [[1900000,0,650000],[3600000,0.3,80000],[6600000,0.2,440000],[8500000,0.1,1100000],[null,0,1950000]] },
       '2026': { brackets: [[2200000,0,740000],[3600000,0.3,80000],[6600000,0.2,440000],[8500000,0.1,1100000],[null,0,1950000]], needsCheck:true, note:'住民税の220万円の区切りは所得税と同じと想定。2027年分以降はこの最新版を使用。' }
     },
+    // docs/retirement-pay.md 提供値。既存の給与・保険料の計算とは分離します。
+    retirementPay: {
+      deduction:{threshold:20,perYear:400000,base:8000000,extraPerYear:700000,minimum:800000,disability:1000000},
+      shortYears:5, shortLimit:3000000,
+      brackets:[[1949000,0.05,0],[3299000,0.10,97500],[6949000,0.20,427500],[8999000,0.23,636000],[17999000,0.33,1536000],[39999000,0.40,2796000],[null,0.45,4796000]],
+      reconstructionMultiplier:1.021,cityRate:0.06,prefRate:0.04,noDeclarationRate:0.2042,
+      needsCheck:true,note:'退職所得控除の見直しは税制改正の議論が続いています。毎年確認してください。'
+    },
     juminzei: {
       basic:430000, basicIncomeMax:24000000, rate:0.10, perCapita:4000, forest:1000, spouse:330000,
       dependents:{general:330000,special:450000,elderly:380000},

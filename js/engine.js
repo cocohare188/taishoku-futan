@@ -23,6 +23,31 @@
     const [, rate, fixed] = v.brackets.find(([upper]) => upper == null || income <= upper);
     return Math.max(0, floor(income - Math.min(income, income * rate + fixed)));
   }
+  function retirementPayTax(input) {
+    const r=rules.retirementPay, d=r.deduction;
+    const {gross,serviceYears,serviceMonths,officerShort,disability,declaration}=input;
+    for(const [key,label] of [['gross','退職金の額'],['serviceYears','勤続年数'],['serviceMonths','勤続月数']]) {
+      num(input[key],label);
+      if(!Number.isSafeInteger(input[key]))throw new RangeError(label+'を小数を使わずに入れてください。');
+    }
+    if(serviceMonths>11)throw new RangeError('勤続月数は0〜11か月で入れてください。');
+    const serviceYearsRounded=Math.max(1,serviceYears+(serviceMonths>0?1:0));
+    const deduction=Math.max(d.minimum,serviceYearsRounded<=d.threshold?d.perYear*serviceYearsRounded:d.base+d.extraPerYear*(serviceYearsRounded-d.threshold))+(disability?d.disability:0);
+    const excess=Math.max(0,gross-deduction);
+    const method=officerShort?'officerShort':serviceYearsRounded<=r.shortYears?'shortTerm':'standard';
+    const retirementIncome=method==='officerShort'?excess:method==='shortTerm'?Math.min(excess,r.shortLimit)/2+Math.max(0,excess-r.shortLimit):excess/2;
+    const taxableIncome=floor(retirementIncome,1000);
+    const [,rate,subtract]=r.brackets.find(([upper])=>upper==null||taxableIncome<=upper);
+    const incomeTax=floor((taxableIncome*rate-subtract)*r.reconstructionMultiplier);
+    const city=floor(taxableIncome*r.cityRate,100),pref=floor(taxableIncome*r.prefRate,100);
+    const residentTax={city,pref,total:city+pref},totalTax=incomeTax+residentTax.total;
+    const withheldIfNoDeclaration=floor(gross*r.noDeclarationRate);
+    const refundEstimate=declaration==='no'?Math.max(0,withheldIfNoDeclaration-incomeTax):0;
+    const notes=[r.note];
+    if(declaration==='no')notes.push('要確認：申告書を出さない場合も、住民税は同じ額で計算しています。実際に差し引かれる額は会社に確認してください。');
+    if(declaration==='unknown')notes.push('申告書を出すか分からないため、「出す」として計算しています。会社に確認してください。');
+    return {gross,serviceYearsRounded,deduction,retirementIncome,taxableIncome,incomeTax,residentTax,totalTax,net:gross-totalTax,declaration,withheldIfNoDeclaration,refundEstimate,method,notes};
+  }
   function taxInstallments(total) {
     const regular = floor(num(total, '住民税年額') / 4);
     return [total - regular * 3, regular, regular, regular];
@@ -218,7 +243,7 @@
       card('other','その他の税・保険料',null,['40〜64歳の介護保険料は、健康保険に含めています。65歳以上の介護保険料は、市区町村に別に払います。この合計には含めていません。','年途中退職で年末調整を受けていない場合、翌年の確定申告で所得税が還付されることがあります。退職した年の源泉徴収票を取っておいてください。','「退職所得の受給に関する申告書」を出している場合は、退職金の税金は退職時に支払い済みとして計算しています。','収入が大きく減った方は、住民税や国民健康保険料を減らせることがあります。お住まいの市区町村に聞いてみてください。'],'所得税は翌年の確定申告で精算します。税金や保険料を減らしてもらう申込みは、市区町村の期限を確認してください。',['その他の還付・減免・65歳以上の介護保険料の金額は計算しません。'],'税務署',Y+'年の途中で退職し、年末調整を受けていません。確定申告で所得税が戻るか確かめたいので、必要な書類を教えてください。',source(7,5,2))
     ];
     const total=sum(schedule.map(m=>m.total));
-    return {year:targetYear,headline:{total,monthlyAverage:floor(total/12),healthOption:selectedHealth.id,healthLabel:selectedHealth.title},cards,schedule,healthOptions:options.map(o=>({...o,monthlyAverage:o.total==null?null:floor(o.total/12)})),selectedHealth,tax,pension,notes,checkPoints:cards.flatMap(c=>c.checkPoints),dataCheckedAt:rules.dataCheckedAt};
+    return {retirementPay:a.retirementPay==='yes'?retirementPayTax({gross:a.retirementGross,serviceYears:a.serviceYears,serviceMonths:a.serviceMonths,officerShort:yes(a.officerShort),disability:yes(a.disability),declaration:a.declaration}):null,year:targetYear,headline:{total,monthlyAverage:floor(total/12),healthOption:selectedHealth.id,healthLabel:selectedHealth.title},cards,schedule,healthOptions:options.map(o=>({...o,monthlyAverage:o.total==null?null:floor(o.total/12)})),selectedHealth,tax,pension,notes,checkPoints:cards.flatMap(c=>c.checkPoints),dataCheckedAt:rules.dataCheckedAt};
   }
-  return {estimateStdMonthly,kyuyoShotoku,juminzeiAnnual,kokuhoAnnual,niniKeizokuMonthly,nenkinMonths,taxInstallments,evaluate};
+  return {retirementPayTax,estimateStdMonthly,kyuyoShotoku,juminzeiAnnual,kokuhoAnnual,niniKeizokuMonthly,nenkinMonths,taxInstallments,evaluate};
 });
