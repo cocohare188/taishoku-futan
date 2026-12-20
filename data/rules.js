@@ -34,7 +34,7 @@
       '2027': {kodomoKinto5wari:'高校生年代まで',rates:null,needsCheck:true,note:'令和8年法律第31号、令和9年4月1日施行。料率と低所得軽減基準は2026年度を使用。18歳到達年度末は誕生日未入力のため個別確認。'}
     },
     kyokaiKenpo: { '2026': {prefRates: {"北海道": 10.28, "青森": 9.85, "岩手": 9.51, "宮城": 10.1, "秋田": 10.01, "山形": 9.75, "福島": 9.5, "茨城": 9.52, "栃木": 9.82, "群馬": 9.68, "埼玉": 9.67, "千葉": 9.73, "東京": 9.85, "神奈川": 9.92, "新潟": 9.21, "富山": 9.59, "石川": 9.7, "福井": 9.71, "山梨": 9.55, "長野": 9.63, "岐阜": 9.8, "静岡": 9.61, "愛知": 9.93, "三重": 9.77, "滋賀": 9.88, "京都": 9.89, "大阪": 10.13, "兵庫": 10.12, "奈良": 9.91, "和歌山": 10.06, "鳥取": 9.86, "島根": 9.94, "岡山": 10.05, "広島": 9.78, "山口": 10.15, "徳島": 10.24, "香川": 10.02, "愛媛": 9.98, "高知": 10.05, "福岡": 10.11, "佐賀": 10.55, "長崎": 10.06, "熊本": 10.08, "大分": 10.08, "宮崎": 9.77, "鹿児島": 10.13, "沖縄": 9.44}, kodomoShienRate:0.23,kaigoRate:1.62,niniKeizokuCap:320000,maxMonths:24,applicationDays:20,minInsuredMonths:2}, future:{needsCheck:true,note:'未収録年度は2026年度の料率を使用。'} },
-    kokuminNenkin:{'2026':17920},
+    kokuminNenkin:{'2026':17920,'2027':18290},
     nenkinPolicy:{minAge:20,maxAge:59,futureNeedsCheck:true},
     estimates:{socialRate:0.15,largeAnnual:20000000,largeMonthly:2000000},
     dependentHealth:{annualLimit:1300000,olderAnnualLimit:1800000,olderAge:60,dailyLimit:3612,olderDailyLimit:5000},
@@ -50,9 +50,9 @@
     sources: [
   {
     "title": "日本年金機構 国民年金保険料",
-    "url": "https://www.nenkin.go.jp/service/kokunen/hokenryo/hokenryo.html",
-    "checkedAt": "2026-12-07",
-    "applies": "SPEC.md 提供値（本実装時の外部再照合なし）"
+    "url": "https://www.nenkin.go.jp/service/kokunen/hokenryo/ninenzenno.html",
+    "checkedAt": "2026-12-20",
+    "applies": "2026・2027年度の国民年金保険料"
   },
   {
     "title": "東京都 令和8年度 特別区国民健康保険料一覧表",
