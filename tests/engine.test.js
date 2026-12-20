@@ -62,8 +62,8 @@ test('共済空欄はcheckかつ金額なし、ゼロ入力は有効', () => {
   }
   assert.equal(E.niniKeizokuMonthly({employer:'national',kyosaiMonthly:0}).amount,0);
 });
-test('年金17920円×12=215040円、60歳以降は対象外', () => {
-  assert.equal(E.nenkinMonths({age:45,retireYear:2026,retireMonth:12,targetYear:2027}).total,215040);
+test('年金は対象月の年度額を使用、60歳以降は対象外', () => {
+  assert.equal(E.nenkinMonths({age:45,retireYear:2026,retireMonth:12,targetYear:2027}).total,218370);
   assert.equal(E.nenkinMonths({age:60,retireYear:2026,retireMonth:12,targetYear:2027}).months,0);
   const r=E.nenkinMonths({age:59,retireYear:2026,retireMonth:9,targetYear:2027});
   assert.equal(r.months,8); assert.equal(r.schedule[8],0);
@@ -196,11 +196,11 @@ test('16歳未満の扶養を非課税人数に含めても扶養控除は加え
 
 // ── Claude による独立検算（手計算の期待値）──
 const hb = {employer:'kyokai',pref:'東京',area:'tokyo23',spouse:'no',familyHealth:'no'};
-test('検算A：協会けんぽ・55歳・2026年9月退職・単身 → 翌年合計930,920円', () => {
+test('検算A：協会けんぽ・55歳・2026年9月退職・単身 → 翌年合計934,250円', () => {
   const r = E.evaluate({...hb,retireYear:2026,retireMonth:9,age:55,priorIncome:6000000,income:4500000,stdMonthly:500000,socialPaid:700000,reason:'jiko',priorTax:300000,ward:'standard'});
   assert.equal(r.tax.residual,125000); assert.equal(r.tax.current.total,188800); assert.equal(r.tax.total,266600);
   assert.deepEqual(r.healthOptions.map(o=>[o.id,o.total]),[['nini',449280],['kokuho',478900]]);
-  assert.equal(r.pension.total,215040); assert.equal(r.headline.total,930920);
+  assert.equal(r.pension.total,218370); assert.equal(r.headline.total,934250);
 });
 test('検算B：地方公務員・62歳・12月退職・非自発・中野区・5割軽減 → 203,375円', () => {
   const r = E.evaluate({...hb,employer:'local',retireYear:2026,retireMonth:12,age:62,priorIncome:3000000,income:2800000,reason:'involuntary',priorTax:150000,ward:'nakano'});
@@ -240,7 +240,7 @@ for(const [id,extra,expected,method,years] of retirementCases) test(id+'：退�
 test('退職金は検算Aの合計・既存カード・月別に加算しない',()=>{
   const a={...hb,retireYear:2026,retireMonth:9,age:55,priorIncome:6000000,income:4500000,stdMonthly:500000,socialPaid:700000,reason:'jiko',priorTax:300000,ward:'standard'};
   const before=E.evaluate(a),after=E.evaluate({...a,retirementPay:'yes',retirementGross:20000000,serviceYears:30,serviceMonths:0,declaration:'yes'});
-  assert.equal(after.headline.total,930920);assert.equal(after.retirementPay.totalTax,405702);
+  assert.equal(after.headline.total,934250);assert.equal(after.retirementPay.totalTax,405702);
   for(const key of ['headline','cards','schedule'])assert.deepEqual(after[key],before[key]);
   for(const retirementPay of ['no','unknown',undefined])assert.equal(E.evaluate({...a,retirementPay}).retirementPay,null);
 });
@@ -250,4 +250,18 @@ test('退職金のゼロ・千円未満切捨て・申告書不明・入力の�
   const r=E.retirementPayTax({...retirementBase,declaration:'unknown'});
   assert.equal(r.totalTax,405702);assert.ok(r.notes.some(n=>n.includes('「出す」')));
   for(const extra of [{gross:-1},{gross:1.5},{serviceMonths:12},{serviceYears:-1}])assert.throws(()=>E.retirementPayTax({...retirementBase,...extra}),RangeError);
+});
+
+test('年金の年度境界、概算年、配偶者を確認',()=>{
+ const p={age:47,retireYear:2026,retireMonth:12};
+ const y=E.nenkinMonths({...p,targetYear:2027});
+ assert.deepEqual(y.schedule,[17920,17920,17920,...Array(9).fill(18290)]);
+ assert.deepEqual(y.bands,[{fiscalYear:2026,monthly:17920,months:3,estimated:false},{fiscalYear:2027,monthly:18290,months:9,estimated:false}]);
+ const z=E.nenkinMonths({...p,targetYear:2028});
+ assert.deepEqual(z.bands.map(x=>x.estimated),[false,true]);
+ const a={...base,...p,spouse:'yes',spouseDependent:'yes',spouseAge:47,spouseIncome:0};
+ const r=E.evaluate(a);
+ assert.equal(r.pension.total,436740);
+ assert.deepEqual(r.schedule.map(x=>x.nationalPension),y.schedule.map(x=>x*2));
+ assert.ok(r.cards.find(c=>c.id==='pension').breakdown.some(x=>x.includes('配偶者：2027年度')));
 });
