@@ -115,12 +115,21 @@
   }
   function nenkinMonths(p) {
     const targetYear = p.targetYear ?? p.retireYear+1;
+    const knownYears = Object.keys(rules.kokuminNenkin).map(Number).sort((a,b)=>a-b);
+    const bands = [];
     const schedule = Array.from({length:12},(_,i)=>{
       const elapsed = (targetYear-p.retireYear)*12+i+1-p.retireMonth;
       const age = ageAt(p.age,elapsed);
-      return elapsed>0 && age>=rules.nenkinPolicy.minAge && age<=rules.nenkinPolicy.maxAge ? rules.kokuminNenkin['2026'] : 0;
+      if (elapsed<=0 || !(age>=rules.nenkinPolicy.minAge && age<=rules.nenkinPolicy.maxAge)) return 0;
+      const fiscalYear = i<3 ? targetYear-1 : targetYear;
+      const baseYear = knownYears.filter(y=>y<=fiscalYear).pop() ?? knownYears[0];
+      const monthly = rules.kokuminNenkin[baseYear];
+      let band = bands.find(b=>b.fiscalYear===fiscalYear);
+      if (!band) { band={fiscalYear,monthly,months:0,estimated:baseYear!==fiscalYear}; bands.push(band); }
+      band.months++;
+      return monthly;
     });
-    return {months:schedule.filter(x=>x>0).length,total:sum(schedule),schedule,monthly:rules.kokuminNenkin['2026']};
+    return {months:schedule.filter(x=>x>0).length,total:sum(schedule),schedule,bands};
   }
   function card(id,title,amount,breakdown,period,notes,where,question,sources) {
     return {id,title,status:'check',amount,breakdown,period,notes,checkPoints:[question],askLine:'〔聞く先：'+where+'〕'+question,sources};
@@ -146,7 +155,7 @@
       '年齢は、退職から12か月たつごとに1歳加えて計算しています。退職月を誕生月の代わりにしているため、対象月数は多めになることがあります。実際の誕生月によって、介護保険や年金の金額は変わります。',
       '国民健康保険は、加入する月ごとに金額を分けて表示しています。実際に払う月や回数は、市区町村によって異なります。',
       '国民健康保険の割合は、毎年4〜6月に決まります。このアプリにない年度は、2026年度の割合と、所得が少ない方の保険料を軽くする基準で計算しています。任意継続も2026年度の割合を使っています。',
-      '2027年度以降の国民年金は、このアプリでは月17,920円で計算しています。実際の年度の金額は、年金事務所で確認してください。',
+      '国民年金は対象月の年度（4月〜翌年3月）ごとの保険料を使います。このアプリにない年度は、収録済みの近い年度の保険料で概算しています。',
       'お給料から差し引ける金額（給与所得控除）は、2026年分の最低74万円・収入220万円の区切りを使っています。住民税の区切りは確認が必要です。2027年分以降も、このアプリにある最新の表で計算します。',
       '失業手当や傷病手当金には税金がかかりません。退職金の税金は、退職時に別に差し引かれたものとして、この合計には入れません。お給料が850万円を超える方の一部が使える「所得金額調整控除」は計算に入れていません。',
       '住民税がかからないかどうかは、東京23区などの基準で目安を出しています。ほかの地域の基準や、家族の扶養の条件は、市区町村に確認してください。',
@@ -239,7 +248,7 @@
         '実際の納め方・納期は、市区町村から届く通知書で確認してください。'
       ],'市区町村の住民税（課税）担当',Y+'年'+M+'月に退職し、しばらく再就職しない予定です。'+(M>=6?Y+'年度分の住民税の残りは、いつ、どう納めればよいですか。':'')+targetYear+'年度の住民税は、いくらぐらいで、いつ何回に分けて払うことになりますか。収入が減ったときの減免制度はありますか。',source(5,6)),
       card('health','健康保険（比較）',selectedHealth.total,['合計に採用：'+selectedHealth.title+' '+yen(selectedHealth.total),'国民健康保険は、年度ごとの年額 × 加入する月数 ÷12で計算します（1円未満は切り捨てます）。年齢が変わる月は、その年齢で計算し直します。',...khBreakdown,...niniBreakdown], '国民健康保険は、加入する月ごとの目安です。実際に払う月は市区町村に確認してください。任意継続は毎月払いで、最長2年です。',healthNotes.filter(Boolean).concat(health.nini.details.flatMap(d=>d.notes||[]).filter((s,i,arr)=>arr.indexOf(s)===i)),'市区町村の国民健康保険の窓口と、'+(civil(a.employer)?'共済組合':a.employer==='kumiai'?'健康保険組合':'協会けんぽ'),Y+'年'+M+'月に退職します。国民健康保険に入った場合の'+targetYear+'年度の保険料の目安と、使える軽減（会社都合などで辞めた人の軽減を含む）を教えてください。あわせて'+(civil(a.employer)?'共済組合':a.employer==='kumiai'?'健康保険組合':'協会けんぽ')+'に、任意継続にした場合の月額と申込みの期限を聞いて比べたいです。',source(1,2,3,4,8,9,10)),
-      card('pension','国民年金',pension.total,['月'+yen(rules.kokuminNenkin['2026'])+' × 本人'+pension.self.months+'か月 ＋ 配偶者'+pension.spouse.months+'か月 ＝ '+yen(pension.total)],'20〜59歳の対象になる月の分を、通常は翌月末までに払います。この画面では、対象になる月ごとに分けています。',['あなたの扶養で年金を払っていなかったお相手（第3号）も、自分で払う区分（第1号）への変更が必要です。家族の健康保険に入れても、年金まで扶養になるとは限りません。','失業した方は、年金の支払いを減らしたり、待ってもらったりする制度を申し込めます。退職を証明する書類が必要です。全額免除が認められれば0円です。まとめて先に払うと割引もあります。'],'市区町村の国民年金の窓口、または年金事務所',Y+'年'+M+'月に退職します。国民年金への切り替えに必要な書類と、失業を理由とした保険料の免除・納付猶予を使えるかを教えてください。'+(a.spouse&&a.spouseDependent?'扶養していた配偶者の手続きも教えてください。':''),source(0)),
+      card('pension','国民年金',pension.total,[...pension.self.bands.map(b=>'本人：'+b.fiscalYear+'年度'+(b.estimated?'（概算）':'')+' 月'+yen(b.monthly)+' × '+b.months+'か月'),...(pension.spouse.bands||[]).map(b=>'配偶者：'+b.fiscalYear+'年度'+(b.estimated?'（概算）':'')+' 月'+yen(b.monthly)+' × '+b.months+'か月'),'合計：'+yen(pension.total)],'20〜59歳の対象になる月の分を、通常は翌月末までに払います。この画面では、対象になる月ごとに分けています。',['あなたの扶養で年金を払っていなかったお相手（第3号）も、自分で払う区分（第1号）への変更が必要です。家族の健康保険に入れても、年金まで扶養になるとは限りません。','失業した方は、年金の支払いを減らしたり、待ってもらったりする制度を申し込めます。退職を証明する書類が必要です。全額免除が認められれば0円です。まとめて先に払うと割引もあります。'],'市区町村の国民年金の窓口、または年金事務所',Y+'年'+M+'月に退職します。国民年金への切り替えに必要な書類と、失業を理由とした保険料の免除・納付猶予を使えるかを教えてください。'+(a.spouse&&a.spouseDependent?'扶養していた配偶者の手続きも教えてください。':''),source(0)),
       card('other','その他の税・保険料',null,['40〜64歳の介護保険料は、健康保険に含めています。65歳以上の介護保険料は、市区町村に別に払います。この合計には含めていません。','年途中退職で年末調整を受けていない場合、翌年の確定申告で所得税が還付されることがあります。退職した年の源泉徴収票を取っておいてください。','「退職所得の受給に関する申告書」を出している場合は、退職金の税金は退職時に支払い済みとして計算しています。','収入が大きく減った方は、住民税や国民健康保険料を減らせることがあります。お住まいの市区町村に聞いてみてください。'],'所得税は翌年の確定申告で精算します。税金や保険料を減らしてもらう申込みは、市区町村の期限を確認してください。',['その他の還付・減免・65歳以上の介護保険料の金額は計算しません。'],'税務署',Y+'年の途中で退職し、年末調整を受けていません。確定申告で所得税が戻るか確かめたいので、必要な書類を教えてください。',source(7,5,2))
     ];
     const total=sum(schedule.map(m=>m.total));
