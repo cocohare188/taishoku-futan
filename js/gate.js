@@ -11,7 +11,7 @@
   else root.Gate = api;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
   'use strict';
-  const ENABLED = false;
+  const ENABLED = true;
   const SALT = 'taishoku-note-2026';
   const HASH = '30bb13f3662931c3e88e26dbbdcfcc4f27ee127f93e7281441cebfd0cb5ef320';
   const ITERATIONS = 200000;
