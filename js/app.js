@@ -43,7 +43,27 @@
     for(const [id,part] of Object.entries(R.kokuho['2026'].tokyo23.standard)) for(const [k,v] of Object.entries(part)) a[id+'_'+k]=v;
     return a;
   };
-  let answers=defaults(), stepId='employer';
+  // ゲームから来た人には、登録した内容を先に入れておく。
+  let game=(window.Handoff&&window.Handoff.data)||null;
+  function fromGame() {
+    if(!game)return {};
+    const g=game,a={};
+    if(g.retireYear>=2026){a.retireYear=g.retireYear;a.retireMonth=g.retireMonth;}
+    if(g.age!=null)a.age=g.age;
+    if(g.pay!=null){a.monthlyPay=g.pay;a.priorIncome=g.pay*12;if(a.retireMonth)a.income=g.pay*a.retireMonth;}
+    if(g.bonus>0){a.retirementPay='yes';a.retirementGross=g.bonus;if(g.years!=null){a.serviceYears=g.years;a.serviceMonths=0;}}
+    return a;
+  }
+  const gameAnswers=fromGame();
+  const gameNote=step=>{
+    if(!game)return null;
+    if(step.id==='employer')return '🎮 ゲームで登録した内容を引き継ぎました。分かる欄には、先に数字が入っています。';
+    if(!fields(step).some(f=>f.key in gameAnswers))return null;
+    if(step.id==='priorIncome')return '🎮 ゲームで登録した月給 × 12か月分を入れてあります。ボーナスがある方は足してください。';
+    if(step.id==='income')return '🎮 ゲームで登録した月給 × 1月から退職月までの月数で入れてあります。ボーナスがある方は足してください。';
+    return '🎮 ゲームで登録した内容を入れてあります。ちがうときは直してください。';
+  };
+  let answers={...defaults(),...gameAnswers}, stepId='employer';
   const shown=()=>steps.filter(s=>!s.when||s.when(answers));
   const fields=s=>s.fields.filter(f=>!f.when||f.when(answers));
   const el=(tag,text,cls)=>{ const e=document.createElement(tag); if(text!=null)e.textContent=text;if(cls)e.className=cls;return e; };
@@ -95,12 +115,15 @@
     const list=shown(),index=Math.max(0,list.findIndex(s=>s.id===stepId)),step=list[index];stepId=step.id;
     root.replaceChildren();const progress=el('div',null,'progress-area');progress.append(el('p','質問 '+(index+1)+' / '+list.length+(index>=list.length-3?'　あと少し！':'')+'（回答に応じて質問数が変わります）','hint'));const bar=el('progress');bar.max=list.length;bar.value=index+1;bar.setAttribute('aria-label','質問の進み具合');progress.append(bar);root.append(progress);
     const form=el('form',null,'panel');form.autocomplete='off';
-    const back=button('← 戻る',()=>{readDraft(form,step);stepId=list[index-1].id;renderStep(true);},'back');back.disabled=index===0;const title=el('h2'),icon=el('span',questionIcons[step.id],'question-icon');icon.setAttribute('aria-hidden','true');title.append(icon,document.createTextNode(step.title));form.append(back,title);
+    const back=button('← 戻る',()=>{readDraft(form,step);stepId=list[index-1].id;renderStep(true);},'back');back.disabled=index===0;const title=el('h2'),icon=el('span',questionIcons[step.id],'question-icon');icon.setAttribute('aria-hidden','true');title.append(icon,document.createTextNode(step.title));form.append(back,title);const note=gameNote(step);if(note)form.append(el('p',note,'notice'));
     fields(step).forEach(f=>{if(f.key==='stdMonthly'){const extra=el('details');extra.append(el('summary','分かる人だけ：標準報酬月額'),field(f,form,step));form.append(extra);}else form.append(field(f,form,step));});
     const help=el('details');help.append(el('summary','これは何？ どこを見れば分かる？'),el('p',step.help+(step.id==='priorIncome'?' 例：'+answers.retireYear+'年'+(answers.retireMonth||3)+'月に辞めるなら、'+(answers.retireYear-1)+'年1〜12月の分です。':step.id==='income'?' 例：'+answers.retireYear+'年'+(answers.retireMonth||9)+'月に辞めるなら、その年の1〜'+(answers.retireMonth||9)+'月の合計です。':'')));form.append(help);
     const error=el('p','','error');error.setAttribute('role','alert');form.append(error);
     const next=el('button',index===list.length-1?'結果を見る →':'次へ →','primary');next.type='submit';form.append(next);
-    form.addEventListener('submit',e=>{e.preventDefault();if(!collect(form,step))return;const current=shown(),i=current.findIndex(s=>s.id===stepId);if(i<current.length-1){stepId=current[i+1].id;renderStep(true);}else {try{renderResults();}catch(err){error.textContent=err.message;}}});
+    form.addEventListener('submit',e=>{e.preventDefault();const oldMonth=answers.retireMonth;if(!collect(form,step))return;
+      // 退職月を直したら、月給から出したお給料の合計も合わせる（自分で書きかえた後は触らない）。
+      if(step.id==='retire'&&'income' in gameAnswers&&answers.income===game.pay*oldMonth)answers.income=game.pay*answers.retireMonth;
+      const current=shown(),i=current.findIndex(s=>s.id===stepId);if(i<current.length-1){stepId=current[i+1].id;renderStep(true);}else {try{renderResults();}catch(err){error.textContent=err.message;}}});
     root.append(form);if(moveFocus)focusTitle();
   }
   function completeAnswers() {
@@ -248,10 +271,10 @@
     const summary=el('details',null,'panel input-summary');summary.append(el('summary','入力内容のまとめ（タップで開く）'));const dl=el('dl',null,'summary-list');shown().forEach(s=>fields(s).forEach(f=>{const value=answers[f.key];
 const label=f.type==='checkbox'?(value?'あてはまります':'あてはまりません'):value==null?'未入力（推定または要確認）':f.options?(f.options.find(o=>o[0]===value)||[])[1]:value.toLocaleString('ja-JP')+(f.unit||'');dl.append(el('dt',f.label),el('dd',label));}));summary.append(dl,el('p','制度データ確認日：'+R.dataCheckedAt+'（このアプリに収録している制度の情報です）','hint'));root.append(summary);
     root.append(el('p','これは目安であり、納付額を確定するものではありません。制度改正や自治体・加入先によって変わります。通知書と各窓口で最終額をご確認ください。','notice'));
-    const actions=el('div',null,'actions');actions.append(button('回答を修正',()=>{stepId='employer';renderStep(true);},'primary'),button('印刷する',()=>window.print()),button('最初からやり直す',()=>{answers=defaults();stepId='employer';renderStep(true);}));root.append(actions);focusTitle();
+    const actions=el('div',null,'actions');actions.append(button('回答を修正',()=>{stepId='employer';renderStep(true);},'primary'),button('印刷する',()=>window.print()),button('最初からやり直す',()=>{answers=defaults();game=null;stepId='employer';renderStep(true);}));root.append(actions);focusTitle();
   }
   let printDetails=[];
   window.addEventListener('beforeprint',()=>{printDetails=Array.from(root.querySelectorAll('details')).filter(d=>!d.open);printDetails.forEach(d=>{d.open=true;});});
   window.addEventListener('afterprint',()=>{printDetails.forEach(d=>{d.open=false;});printDetails=[];});
-  renderStep(false);
+  window.Gate.open(root,()=>renderStep(false));
 })();

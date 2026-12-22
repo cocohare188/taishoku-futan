@@ -7,7 +7,7 @@ root = pathlib.Path(__file__).parent
 h = (root / 'index.html').read_text(encoding='utf-8')
 h = re.sub(r'<link rel="stylesheet" href="styles\.css[^"]*">',
            lambda m: '<style>\n' + (root / 'styles.css').read_text(encoding='utf-8') + '\n</style>', h)
-for f in ['data/rules.js', 'js/engine.js', 'js/app.js']:
+for f in ['data/rules.js', 'js/engine.js', 'js/gate.js', 'js/handoff.js', 'js/app.js']:
     h = re.sub(r'<script src="' + re.escape(f) + r'[^"]*"></script>',
                lambda m, f=f: '<script>\n' + (root / f).read_text(encoding='utf-8') + '\n</script>', h)
 assert 'src="' not in h and 'href="styles' not in h, '外部ファイル参照が残っています'

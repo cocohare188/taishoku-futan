@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>退職シミュレーター【全編版】</title>
+<meta name="description" content="退職を決めてから再就職するまでを体験できる、note記事の購入者向けの全編版です。">
+<meta property="og:title" content="退職シミュレーター【全編版】">
+<meta property="og:description" content="退職を決めてから再就職するまでを体験できる、note記事の購入者向けの全編版です。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cocohare188.github.io/taishoku-futan/game/">
+<meta property="og:image" content="https://cocohare188.github.io/taishoku-otameshi/game/og-image.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f26b3a,#2a1410);--card:light-dark(#fffaf3,#1d1512);--ink:light-dark(#1b1410,#f6ece4);--sub:light-dark(#6b5a4e,#c3ada0);--acc:light-dark(#1b1410,#ffb347);--line:light-dark(#ead9c8,#3d2a22);--good:light-dark(#1d7a4f,#6fd3a1);--bad:light-dark(#c4261a,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;gap:16px;color:light-dark(#1b1410,#ffd9c2)}
+header svg{width:110px;flex:none}
+h1{font:400 clamp(28px,6vw,44px)/1.05 "Dela Gothic One",sans-serif;margin:0}
+header p{margin:4px 0 0;font-size:14px}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 12px}
+.g{background:var(--card);border-radius:12px;padding:8px 12px}
+.g b{display:block;font-size:13px;color:var(--sub);font-weight:700}
+.g span{font:400 clamp(17px,4vw,22px)/1.2 "Dela Gothic One",sans-serif}
+.dl{display:block;font-style:normal;font-weight:700;font-size:13px}
+.g .hd{font-size:clamp(14px,3.6vw,19px);line-height:1.3}
+.bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.mz{display:inline-block;font:700 11px/1 "Zen Kaku Gothic New",sans-serif;margin-left:4px;padding:3px 5px;border-radius:6px;vertical-align:middle;white-space:nowrap}
+.mz-low{background:var(--bad);color:#fff}.mz-mid{background:var(--line);color:var(--ink)}.mz-high{background:var(--good);color:light-dark(#fff,#10241a)}
+.mbar{position:relative;background:linear-gradient(90deg,light-dark(#f6c9c3,#5a2a24) 0 30%,var(--line) 30% 70%,light-dark(#c5e8d6,#1f4a35) 70%)}
+.mbar::before,.mbar::after{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--card);z-index:1}
+.mbar::before{left:30%}.mbar::after{left:70%}
+.mbar i{position:relative}
+.mscale{display:grid;grid-template-columns:30% 40% 30%;font-size:10px;line-height:1.2;color:var(--sub);margin-top:3px;text-align:center}
+.mscale span:first-child{text-align:left}.mscale span:last-child{text-align:right}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.card{background:var(--card);border-radius:18px;padding:22px 20px;box-shadow:0 10px 0 light-dark(#c4501f,#120806)}
+.step{font-size:13px;color:var(--sub);font-weight:700}
+h2{font:400 clamp(22px,5vw,30px)/1.2 "Dela Gothic One",sans-serif;margin:4px 0 12px}
+.txt p{margin:0 0 10px}
+.ch{display:grid;gap:10px;margin-top:16px}
+button{font:inherit;font-weight:700;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:12px;padding:12px 14px;min-height:48px;text-align:left;cursor:pointer}
+button:hover{background:light-dark(#fde3d4,#3a2019)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button small{display:block;font-weight:400;color:var(--sub);font-size:14px}
+.fb{border-left:4px solid var(--acc);padding:8px 12px;margin:12px 0 0;background:light-dark(#fff1e6,#2a1c17);border-radius:0 8px 8px 0}
+.memo{font-size:14px;color:var(--sub);border-top:1px dashed var(--line);margin-top:16px;padding-top:10px}
+.memo b{color:var(--ink)}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.big{font:400 clamp(34px,9vw,56px)/1.05 "Dela Gothic One",sans-serif;margin:6px 0}
+.rows{display:grid;gap:6px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0;flex-wrap:wrap}
+.tl{display:grid;gap:4px;margin:12px 0;font-size:14px}
+.tl div{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:8px}
+.tl em{font-style:normal;font-weight:700}
+ul{padding-left:1.2em;margin:6px 0}
+a{color:inherit;font-weight:700}
+.av{float:right;height:clamp(120px,30vw,180px);width:auto;margin:-6px -4px 6px 10px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18));transition:filter .4s,transform .4s}
+.av.bigav{height:clamp(170px,40vw,260px)}
+.av.tired{filter:grayscale(.6) drop-shadow(0 6px 8px rgba(0,0,0,.18));transform:rotate(-4deg)}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.sx{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px;background:light-dark(#fff1e6,#2a1c17);border-color:var(--line)}
+.sx img{height:clamp(120px,30vw,180px);width:auto;max-width:100%}
+.sx.on{border-color:var(--ink);background:light-dark(#fde3d4,#3a2019);box-shadow:inset 0 0 0 2px var(--ink)}
+.ch{clear:both}
+@media(prefers-reduced-motion:reduce){.av{transition:none}}
+table.jobs{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+.jobs th,.jobs td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+.jobs th:first-child,.jobs td:first-child{text-align:left}
+.jobs th{font-size:12px;color:var(--sub);font-weight:700;line-height:1.3}
+.jobs tr.on td{background:light-dark(#fde3d4,#3a2019);font-weight:700}
+.jb{min-height:40px;padding:6px 10px;border-width:1px;white-space:nowrap}
+.jobs tr.on .jb{border-width:2px;background:var(--card)}
+.scroll{margin:0 -4px 4px}
+label.date{display:grid;gap:4px;font-weight:700;margin:8px 0}
+label.date{display:grid;gap:6px}
+.namerow{display:flex;gap:8px;align-items:end;grid-column:1/-1}
+.namerow label{flex:1}
+.listbtn{white-space:nowrap;min-height:48px;margin-bottom:0}
+.joblist{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:4px 0 10px}
+.joblist .jb{text-align:center;min-height:48px}
+.joblist .jb.on{background:light-dark(#fde3d4,#3a2019);border-width:3px}
+.sec{font:400 18px/1.3 "Dela Gothic One",sans-serif;margin:18px 0 8px}
+.reg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 14px}
+.pf{font:inherit;font-size:18px;font-weight:700;padding:8px 10px;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+input[type=number].pf{width:6.5em}
+#bonus{font:inherit;font-size:18px;font-weight:700;width:7em;padding:8px 10px;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}
+.dsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:400}
+.dsel select{font:inherit;font-size:18px;font-weight:700;padding:8px 10px;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}
+.rday{background:light-dark(#1b1410,#0d0705);color:#fff5ec}
+.rday .step,.rday .hint{color:#ffb38f}
+.rday .fb{background:#2c1d17;color:#fff5ec}
+.rday button{color:#fff5ec;border-color:#fff5ec}
+.rday button:hover{background:#3a2019}
+.rday .back{color:#ffb38f;border-color:#ffb38f}
+.bonusbox{background:#2c1d17;border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.bonusbox b{color:#ffb347}.bonusbox p{margin:4px 0;font-size:14px}
+.rday #bonus{background:#fff5ec;color:#1b1410;border-color:#ffb347}
+.rdate{font:400 clamp(30px,8vw,48px)/1.1 "Dela Gothic One",sans-serif;color:#ffb347;margin:4px 0 14px}
+.rdate small{display:block;font:700 14px/1.4 "Zen Kaku Gothic New",sans-serif;color:#ffb38f}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+.split>div{background:#2c1d17;border-radius:12px;padding:10px 14px;font-size:14px}
+.split b{color:#ffb347}
+.tl .zero{background:light-dark(#1b1410,#ffb347);color:light-dark(#ffb347,#1b1410);border-radius:6px;padding:6px 8px}
+.hint{font-size:14px;color:var(--sub)}
+.back{border-style:dashed;margin-top:14px;font-weight:400;color:var(--sub);border-color:var(--sub);min-height:44px;padding:8px 14px}
+.tl .zero{font-weight:700;color:var(--bad)}
+.tl div{border-bottom:1px solid var(--line);padding:3px 0}
+.hlink{display:inline-block;margin-top:4px;font-size:13px;font-weight:700}
+.kiji{display:block;font-size:13px;color:var(--sub);font-weight:400;margin-top:2px}
+.kiji a{color:var(--ink)}
+.share{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:light-dark(#1b1410,#0d0705);color:#fff5ec}
+.share h3{font:400 18px/1.3 "Dela Gothic One",sans-serif;margin:0 0 4px}
+.share p{margin:0 0 10px;font-size:14px;color:#ffd9c2}
+.share .sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.share a,.share button{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:10px 12px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid #fff5ec;color:#fff5ec;background:transparent;font-size:15px}
+.share a.x{background:#000;border-color:#000}
+.share a.line{background:#06c755;border-color:#06c755}
+.share button:hover,.share a:hover{filter:brightness(1.1);background-color:inherit}
+.share .done{font-size:13px;color:#ffb347;margin:8px 0 0;min-height:1.2em}
+.cta{margin:16px 0 0;padding:14px 16px;border:2px solid var(--ink);border-radius:14px;background:light-dark(#fff1e6,#2a1c17)}
+.cta h3{font:400 18px/1.3 "Dela Gothic One",sans-serif;margin:0 0 6px}
+.cta p{margin:0 0 10px;font-size:14px}
+.cta .lk{display:grid;gap:8px}
+.cta a{display:block;text-decoration:none;border:2px solid var(--ink);border-radius:12px;padding:10px 14px;min-height:48px}
+.cta a.main{background:var(--ink);color:var(--card)}
+.cta a small{display:block;font-weight:400;font-size:13px;opacity:.85}
+footer{font-size:13px;margin-top:18px;color:light-dark(#2a1410,#d8bfb2)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="88" cy="58" r="22" fill="#ffd36b"/><rect x="6" y="18" width="40" height="66" fill="#1b1410"/><g fill="#f26b3a"><rect x="12" y="26" width="8" height="8"/><rect x="26" y="26" width="8" height="8"/><rect x="12" y="42" width="8" height="8"/><rect x="26" y="42" width="8" height="8"/><rect x="12" y="58" width="8" height="8"/></g><rect x="0" y="84" width="120" height="6" fill="#1b1410"/><g fill="#1b1410"><circle cx="66" cy="50" r="5"/><path d="M62 57h8l3 14h-4l-3 13h-3l1-13-4-1z"/><path d="M70 60l8 6-2 2-7-4zM62 60l-6 9 2 2 6-7z"/><rect x="74" y="64" width="9" height="7" rx="1"/></g></svg>
+<div><h1>退職シミュレーター</h1><p>退職予定日を決めて、その前後の手続きと暮らしを体験。全編版</p><a class="hlink" href="https://note.com/joyous_swan6/n/nfdc0e429a059" target="_blank" rel="noopener">このゲームの元になった解説記事(note) ↗</a></div>
+</header>
+
+<div class="hud" id="hud"></div>
+<section class="card" id="stage" aria-live="polite"></section>
+
+<footer>
+金額は概算で、実際の手当額や期限はハローワーク・年金事務所・市区町村で必ず確認してください。制度の確認元:
+<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000160564_00045.html">厚労省(給付制限の見直し)</a>、
+<a href="https://www.mhlw.go.jp/stf/newpage_74837.html">厚労省(基本手当日額の変更 令和8年8月)</a>。
+</footer>
+</main>
+
+<script src="../js/gate.js?v=20261222link"></script>
+<script>
+{
+const yen=n=>(n<0?'-':'')+Math.abs(Math.round(n)).toLocaleString('ja-JP')+'円';
+const man=n=>(n<0?'-':'')+(Math.abs(n)/10000).toFixed(1).replace(/\.0$/,'')+'万円';
+const JOBS=[
+ {id:'sales',name:'営業職',age:32,years:7,pay:300000,save:1200000,desc:'ノルマに追われる毎日。数字は出しているけれど、心がすり減ってきた。'},
+ {id:'office',name:'事務職',age:29,years:5,pay:240000,save:900000,desc:'定時で帰れる日は少ない。給料はなかなか上がらない。'},
+ {id:'it',name:'ITエンジニア',age:35,years:11,pay:380000,save:2000000,desc:'技術は好き。でも炎上案件の連続で、休日もチャットが鳴る。'},
+ {id:'shop',name:'販売・接客',age:27,years:4,pay:220000,save:600000,desc:'土日も年末年始も店頭に立つ。友人と休みが合わない。'},
+ {id:'care',name:'介護職',age:38,years:9,pay:250000,save:1000000,desc:'利用者さんの笑顔は好き。でも夜勤と人手不足で体がもたない。'},
+ {id:'nurse',name:'看護師',age:31,years:8,pay:320000,save:1500000,desc:'夜勤明けにまた呼び出し。この働き方を続けられるか不安になった。'},
+ {id:'factory',name:'製造業',age:42,years:15,pay:280000,save:1800000,desc:'交替勤務を15年。工場の再編で、配置転換を打診された。'},
+ {id:'civil',name:'公務員',age:34,years:12,pay:330000,save:2000000,civil:true,desc:'異動のたびに一からやり直し。安定はしているけれど、このままでいいのか迷い始めた。'},
+ {id:'childcare',name:'保育士',age:26,years:4,pay:230000,save:500000,desc:'子どもはかわいい。でも持ち帰り仕事と行事の準備で毎晩遅い。'}
+];
+// 版の切り替え。build.py が書き換える。open=いま公開中の全編(無料) / free=無料版(年金の手続きまで) / full=購入者向けの全編版
+const EDITION='full';
+const GAME_URL='https://cocohare188.github.io/taishoku-otameshi/game/';
+const NOTE_URL='https://note.com/joyous_swan6/n/nfdc0e429a059',TRY_URL='https://cocohare188.github.io/taishoku-otameshi/';
+/*<full>*/const FUTAN_URL='https://cocohare188.github.io/taishoku-futan/',KYUFU_URL='https://cocohare188.github.io/taishoku-kyufu/';/*</full>*/
+// 計算アプリへの引き継ぎ。URLの # 以降はサーバーに送られず、アプリ側で読んだらすぐ消す。
+const handoff=all=>'#'+new URLSearchParams({g:1,d:S.retire,a:J().age,p:J().pay,...(all?{y:J().years,b:S.bonus||0,c:J().civil?1:0,...(S.applyDay!=null?{h:iso(at(S.applyDay))}:{})}:{})});
+const regText=()=>`${J().age}歳・月給${man(J().pay)}・${P(S.retire).getFullYear()}年${rMonth()}月退職`;
+const CHAP=[[/伝え|揉め/,'退職の意思を伝える'],[/有給|欠勤/,'辞めると伝える前にやるべきこと'],[/受給期間/,'失業手当(受給期間の延長)'],[/任意継続|国保|国民年金|保険/,'退職の翌年のすでに決まっている支出'],[/離職票|ハローワーク|手当|不正|家賃|制度|給付金|講座/,'退職後、どんな手当をいくら受け取れる?']];
+const chap=m=>{const c=CHAP.find(([r])=>r.test(m));return c?`<span class="kiji">→ 記事「${c[1]}」で解説</span>`:''};
+const EXP=[['rent','家賃・住宅ローン',6],['food','食費',4],['util','水道・光熱費',1.5],['tel','通信費(スマホ・ネット)',1],['social','交際費・娯楽',2],['etc','日用品・その他',3.5]];
+const expOf=pr=>{const e=(pr&&pr.exp)||{};const o={};EXP.forEach(([k,,d])=>o[k]=e[k]==null?d*10000:e[k]);return o};
+const expSum=pr=>Object.values(expOf(pr)).reduce((a,b)=>a+b,0);
+const netPay=()=>Math.round(J().pay*0.78); // 推測:額面の約78%が手取り
+const SOCIAL=40000,PAID=()=>{const v=J().paid;return v==null?15:v}; // 推測値:国保・国民年金など/月
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const P=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const defDate=()=>{const t=new Date();return iso(new Date(t.getFullYear(),t.getMonth()+3,0))};
+let S;
+const at=n=>{const d=P(S.retire);d.setDate(d.getDate()+n);return d};
+const f=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${'日月火水木金土'[d.getDay()]})`;
+const fd=n=>f(at(n));
+const dd2=(a,b)=>Math.round((P(a)-P(b))/864e5);
+const wdays=n=>{let c=0;for(let i=n+1;i<=0;i++){const w=at(i).getDay();if(w&&w<6)c++}return c};
+let H=[];
+const isMonthEnd=()=>at(1).getDate()===1;
+const rMonth=()=>P(S.retire).getMonth()+1;
+const fresh=(jobIdx,retire,sex,bonus,j=jobIdx??0,prof)=>({scene:'intro',sex:sex||'m',bonus:bonus||0,job:j,prof:prof||{...(JOBS[j]||JOBS[0])},retire:retire||defDate(),save:(prof||JOBS[j]||JOBS[0]).save,mind:50,day:-90,
+  living:expSum(prof||JOBS[j]||JOBS[0]),soc:SOCIAL,spentLiv:0,spentSoc:0,earned:0,reason:null,tellDay:-30,lastWork:0,leave:0,pre:false,rirekiDelay:0,applyDay:null,training:false,unreported:false,insurance:null,
+  goal:null,method:null,jobDay:null,mistakes:[],fb:'',events:[]});
+const J=()=>S.prof||JOBS[S.job]||JOBS[0];
+const AV={m:{src:'male.webp',label:'男性'},f:{src:'female.webp',label:'女性'}};
+const avatar=(cls='')=>`<img class="av ${cls} ${S.mind<30?'tired':''}" src="${AV[S.sex||'m'].src}" alt="主人公(${AV[S.sex||'m'].label})">`;
+const daily=()=>Math.round(J().pay/30*0.6); // 推測:賃金日額の約60%
+const days=()=>J().civil||J().years<1?0:J().years>=20?150:J().years>=10?120:90;
+const TK=()=>J().civil?'退職手当':'退職金';
+const insName=()=>J().civil?'共済組合の組合員の資格(健康保険にあたる短期給付と年金に入っている資格)':'会社の健康保険と厚生年金に入っている資格(被保険者の資格)';
+const startBenefit=()=>S.applyDay==null?null:S.applyDay+7+(S.training?0:30);
+const ev=(d,t)=>S.events.push([d,t]);
+const go=d=>{ // 日付を進める。在職中は手取り−支出、退職後は支出と保険・年金が貯金から減る
+ if(d>S.day){const pre=Math.max(0,Math.min(d,0)-Math.min(S.day,0)),post=Math.max(0,d-Math.max(S.day,0));
+  const liv=Math.round(S.living/30*(pre+post)),soc=Math.round(S.soc/30*post),inc=Math.round(netPay()/30*pre);
+  S.save+=inc-liv-soc;S.spentLiv+=liv;S.spentSoc+=soc;S.earned+=inc;S.day=d}
+};
+const add=(k,v)=>{S[k]+=v};
+const taxYear=()=>Math.round(J().pay*12*0.06); // 推測:年収×6%
+
+const mzone=m=>m<30?['弱っている','mz-low']:m<70?['ふつう','mz-mid']:['絶好調','mz-high'];
+function hud(){
+ const m=Math.max(0,Math.min(100,S.mind)),sv=S.save,pct=Math.max(0,Math.min(100,sv/(J().save*1.2)*100));
+ const rel=S.scene==='intro'?'退職予定日':S.day<0?`退職まであと${-S.day}日`:S.day===0?'今日が退職日':`退職から${S.day}日目`;
+ document.getElementById('hud').innerHTML=
+ `<div class="g"><b>貯金</b><span class="${sv<300000?'dn':''}">${man(sv)}</span>${S.delta?`<em class="dl ${S.delta>0?'up':'dn'}">${S.delta>0?'+':''}${man(S.delta)}</em>`:''}<div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="g"><b>心の余裕</b><span>${m}<em class="mz ${mzone(m)[1]}">${mzone(m)[0]}</em></span><div class="bar mbar" title="0〜29 弱っている / 30〜69 ふつう / 70〜100 絶好調"><i style="width:${m}%"></i></div></div>
+  <div class="g"><b>${rel}</b><span class="hd">${fd(S.scene==='intro'?0:S.day)}</span><div class="bar"><i style="width:${Math.min(100,Math.max(0,(S.day+90)/330*100))}%"></i></div></div>`;
+}
+
+const jobTable=()=>`<div class="scroll"><table class="jobs"><thead><tr><th>職種</th><th>年齢</th><th>勤続</th><th>月給(額面)</th><th>貯金</th><th>失業手当の日額<br><small>推測</small></th><th>給付日数</th></tr></thead><tbody>
+ ${JOBS.map((j,i)=>`<tr class="${S.job===i?'on':''}"><td><button class="jb" data-job="${i}" aria-pressed="${S.job===i}">${j.name}</button></td><td>${j.age}歳</td><td>${j.years}年</td><td>${man(j.pay)}</td><td>${man(j.save)}</td><td>${yen(Math.round(j.pay/30*0.6))}</td><td>${j.years>=20?150:j.years>=10?120:90}日</td></tr>`).join('')}
+ <tr class="${S.job===-1?'on':''}"><td><button class="jb" data-job="-1" aria-pressed="${S.job===-1}">その他</button></td><td colspan="6" style="text-align:left">一覧にない職業は、ここを押して下で自由に入力</td></tr>
+ </tbody></table></div><p class="hint">職種名を押すと、下の登録欄に目安の数字が入ります。数字は仮の設定なので、自分に合わせて書きかえてください。</p>`;
+const SC={
+ intro:{step:'プロローグ',title:()=>'あなたを登録しよう',
+  body:()=>{const p=J();const num=(id,label,v,unit,min,max)=>`<label class="date">${label}<span class="dsel"><input type="number" class="pf" id="${id}" inputmode="numeric" min="${min}" max="${max}" step="1" value="${v}"><span>${unit}</span></span></label>`;
+   return `<p class="sec">1. 主人公</p><div class="pick" role="radiogroup" aria-label="主人公">${Object.entries(AV).map(([k,v])=>`<button class="sx ${S.sex===k?'on':''}" data-sex="${k}" role="radio" aria-checked="${S.sex===k}"><img src="${v.src}" alt="">${v.label}</button>`).join('')}</div>
+   <p class="sec">2. あなたの情報</p>
+   <div class="reg">
+    <div class="namerow"><label class="date">職業名<input type="text" class="pf" id="pf_name" value="${esc(p.name)}" maxlength="20"></label><button class="listbtn" id="openlist" aria-expanded="${!!S.listOpen}">${S.listOpen?'一覧を閉じる':'一覧から選ぶ'}</button></div>
+    ${S.listOpen?`<div class="joblist">${JOBS.map((j,i)=>`<button class="jb ${S.job===i?'on':''}" data-job="${i}">${j.name}</button>`).join('')}<button class="jb ${S.job===-1?'on':''}" data-job="-1">その他(自由入力)</button></div>`:''}
+    ${num('pf_age','年齢',p.age,'歳',18,64)}${num('pf_years','勤続年数',p.years,'年',0,50)}${num('pf_pay','月給(額面)',Math.round(p.pay/10000),'万円',10,200)}${num('pf_save','いまの貯金',Math.round(p.save/10000),'万円',0,99999)}${num('pf_paid','有給休暇の残り',p.paid==null?15:p.paid,'日',0,99)}
+   </div>
+   <p class="hint" id="pf_r"></p>
+   <p class="sec">3. 毎月の支出</p>
+   <div class="reg">${EXP.map(([k,l])=>`<label class="date">${l}<span class="dsel"><input type="number" class="pf" id="ex_${k}" inputmode="decimal" min="0" max="999" step="0.5" value="${expOf(p)[k]/10000}"><span>万円</span></span></label>`).join('')}</div>
+   <p class="hint">在職中は「手取り(月給の約78%・推測)−支出」が毎月の貯金に加わり、退職後は支出と健康保険・年金の保険料が貯金から減ります。いまの合計は月${man(expSum(p))}。</p>
+   <p class="sec">4. 退職予定日</p>
+   <label class="date">退職予定日<input type="hidden" class="dpick" id="retire" value="${S.retire}" min="${iso(new Date(new Date().getFullYear()-1,0,1))}" max="${iso(new Date(new Date().getFullYear()+3,11,31))}"></label>
+   <p class="hint">月末の日付にするか、月の途中にするかで、保険料や住民税の扱いが変わります。</p>
+   <p class="hint">画面上の「心の余裕」は、ストレスや安心感をゲームとして表した数値です。50から始まり、無理をすると下がり、休んだり備えたりすると上がります(0〜100)。0〜29は「弱っている」、30〜69は「ふつう」、70〜100は「絶好調」の目安です。医学的な指標ではありません。</p>`},
+  ch:()=>[{t:'この内容で登録して始める',go(){readProf();const v=document.getElementById('retire').value;S.retire=v||defDate();S.bonus=0;S.save=J().save;S.living=expSum(J());S.day=-90;S.scene='reason';S.fb=`登録完了。${J().age}歳、${J().name}、勤続${J().years}年、月給${man(J().pay)}、貯金${man(J().save)}、有給の残り${PAID()}日、毎月の支出${man(S.living)}。ここから先は、あなたの選択と、ときどき起きる出来事で展開が変わります。`}}]},
+ reason:{step:'第1章 退職まで',title:()=>'いちばんの理由は?',
+  body:()=>`<p>退職予定日は<strong>${fd(0)}</strong>。夜、天井を見ながら考える。辞めたい理由はいくつもあるけれど、決め手になったのは…</p>`,
+  ch:()=>[
+   {t:'人間関係に疲れた',s:'上司の顔を見るだけで胃が痛い',go(){S.reason='人間関係';add('mind',-10);S.fb='まずは離れることが優先。理由を整理しておくと、次の職場選びの軸になる。'}},
+   {t:'給料と将来が見えない',s:'このまま10年後を想像できない',go(){S.reason='給料・将来';add('mind',5);S.fb='前向きな理由は面接でも話しやすい。辞める前に転職活動を始める手もある。'}},
+   {t:'体と心が限界',s:'朝、駅で足が止まるようになった',go(){S.reason='心身の不調';add('mind',-20);S.fb='医師の診断があると「特定理由離職者」として扱われ、給付制限がなくなる場合がある。このゲームでは通常の自己都合退職として進みます。'}}]
+  .map(c=>({...c,go(){c.go();S.scene='tell'}}))},
+ tell:{step:'第1章 退職まで',title:()=>'いつ、どうやって伝える?',
+  body:()=>`<p>退職日の${fd(0)}から逆算して、会社に伝える日を決めよう。</p>${dfield('tellday','会社に伝える日',-30,-180,-1)}`,
+  ch:()=>[
+   {t:'この日に上司へ直接伝える',s:'正面から話す',go(){const n=rd('tellday',-30,-180,-1);S.tellDay=n;
+     if(n>-14){add('mind',-15);S.mistakes.push(`退職日の${-n}日前に伝え、引き継ぎで揉めた`);S.fb='民法では2週間前に伝えれば辞められるが、それを切っていると会社と揉めやすい。有給消化の相談もしにくくなる。'}
+     else if(n>-30){add('mind',-10);S.fb='民法上は問題ないが、就業規則の「1か月前」より短いと引き継ぎがバタバタしがち。'}
+     else if(n<=-90){add('mind',-10);S.fb='かなり早めに伝えた。円満だが、辞めると知られたまま働く気まずい期間が長い。'}
+     else{add('mind',-5);S.fb='就業規則でよくある1〜2か月前。引き継ぎにも余裕がある。'}}},
+   {t:'この日に退職代行を使う',s:'費用2.5万円(推測)',go(){const n=rd('tellday',-30,-180,-1);S.tellDay=n;S.save-=25000;add('mind',10);S.fb='気持ちは楽になるが、離職票などの書類のやりとりは自分で確認が必要。'}}]
+  .map(c=>({...c,go(){c.go();S.day=S.tellDay;ev(S.tellDay,J().civil?'職場に退職を伝える':'会社に退職を伝える');S.scene='leave'}}))},
+ leave:{step:'第1章 退職まで',title:()=>'最終出社日はいつにする?',
+  body:()=>{let dn=0;while(dn>S.tellDay+1&&wdays(dn)<PAID())dn--;const def=iso(at(dn));
+   return `<p>${fd(S.day)}、退職の話が通った。残っている有給休暇は${PAID()}日。最終出社日の翌日から退職日の${fd(0)}までを有給休暇にできる。</p>
+   <label class="date">最終出社日<input type="hidden" class="dpick" id="lastwork" value="${S.lwPick||def}" min="${iso(at(S.tellDay))}" max="${S.retire}"></label>
+   <p class="hint" id="lwinfo"></p>`},
+  ch:()=>[{t:'この日を最終出社日にする',go(){
+   const v=document.getElementById('lastwork').value;S.lwPick=v;
+   let n=v?dd2(v,S.retire):0;n=Math.min(0,Math.max(S.tellDay,n));
+   const wd=wdays(n);S.lastWork=n;S.leave=Math.min(wd,PAID());
+   if(wd===0){add('mind',-10);if(PAID()>0)S.mistakes.push(`有給${PAID()}日を使わずに退職(給料にして約${man(J().pay/21*PAID())}分の休み)`);S.fb='最後まで働いた。有給は退職すると消えてしまう。買い取りは会社しだいで、義務ではない。'}
+   else if(wd<=PAID()){add('mind',wd>=10?15:wd>=5?8:3);const rest=PAID()-wd;
+    if(rest>=5)S.mistakes.push(`有給を${rest}日残したまま退職`);
+    S.fb=`退職日までの平日${wd}日を有給で休む。消化中も給料は出るので、休みながら転職活動や手続きの準備ができる。${rest?`残り${rest}日の有給は退職とともに消える。`:'有給をぴったり使い切った。'}`}
+   else{const ab=wd-PAID(),cut=Math.round(J().pay/21*ab);S.save-=cut;add('mind',15);S.mistakes.push(`有給が${ab}日足りず欠勤扱いに(給料が約${man(cut)}減った)`);
+    S.fb=`退職日までの平日は${wd}日。有給${PAID()}日では${ab}日足りず、その分は欠勤扱いで給料が約${man(cut)}減った(推測)。`}
+  }}].map(c=>({...c,go(){c.go();S.scene='prep'}}))},
+ prep:{step:'第1章 退職まで',title:()=>'在職中にやっておくことは?',
+  body:()=>`<p>まだ給料が出ているうちに、準備できることがある。</p>
+   <div class="fb">${isMonthEnd()
+   ?`<b>${fd(0)}は月末。</b>退職日の翌日の${fd(1)}に、${insName()}を失う。退職した月の保険料は${J().civil?'共済':'会社の保険'}で納め、翌月1日から国保と国民年金(または任意継続・家族の扶養)に切り替わる。`
+   :`<b>${fd(0)}は月の途中。</b>${insName()}を失うのは、退職日の翌日の${fd(1)}。この月は会社の社会保険料がかからず、国保と国民年金をこの月から自分で払う。月末退職と比べて、手取りが減ったように見えることもある。`}</div>`,
+  ch:()=>[
+   ...(S.reason==='心身の不調'?[{t:'医師に相談し、傷病手当金を受け取る準備をする',s:J().civil?'共済組合から、休んだ日について給料のおよそ3分の2が出る':'健康保険から、休んだ日について給料のおよそ3分の2が出る',go(){S.shobyo=true;add('mind',15);S.fb=(J().civil?'共済組合にも傷病手当金がある(1日分は標準報酬月額÷22×3分の2)。':'')+'傷病手当金は、病気やけがで働けないときに健康保険から出る給付金。健康保険に1年以上入っていて、退職日に働けない状態(出勤しない)なら、退職後も通算1年6か月まで受け取れる。受け取っている間は失業手当を受け取れないので、失業手当の受給期間延長を申請しておくのが大事。'}}]:[]),
+   {t:'転職サイトに登録して情報収集',s:'辞める前に相場を知っておく',go(){S.pre=true;S.fb='求人の相場が分かると、退職後に焦らずにすむ。再就職までの期間が短くなりやすい。'}},
+   {t:'固定費を見直す',s:'スマホ・サブスク・保険を整理',go(){const b=S.living;S.living=Math.max(0,S.living-20000);add('mind',5);S.fb=`毎月の支出が${man(b)}→${man(S.living)}になった(格安SIMやサブスク解約で2万円減らせたと仮定)。収入がない期間ほど効いてくる。`}},
+   {t:'特に何もしない',s:'辞めてから考える',go(){S.fb='それも一つ。ただ、退職後は手続きが一気に来る。'}}]
+  .map(c=>({...c,go(){c.go();if(S.shobyo){S.scene='clinic';return}go(Math.max(S.day,S.lastWork-5));S.scene='bonuscheck'}}))},
+ clinic:{step:'第1章 退職まで',title:()=>'受診と診断書の準備',
+  body:()=>`<p>傷病手当金を受け取るには、医師に「働けない状態」と認めてもらうことが出発点になる。</p>
+   <div class="fb"><b>退職前にやること</b><ul><li>心療内科やメンタルクリニックを受診する。初診の予約が1か月先になることもあるので、退職日の1か月前くらいまでに。</li><li>診断書は発行まで1週間ほどかかることがある。</li><li>${J().civil?'共済組合員証':'健康保険証(資格確認書)'}の記号・番号を控えておく。申請書に書く欄がある。</li><li>退職日は出勤しない(有給や欠勤にする)。退職日に働くと、退職後に受け取り続ける条件を満たせない。</li><li>${J().civil?'共済組合':'加入している健康保険(協会けんぽや健康保険組合)'}に、申請書の様式と提出先を確認する。</li></ul></div>
+   ${dfield('clinicday','受診する日',Math.max(S.day+1,-30),S.day+1,0)}`,
+  ch:()=>[
+   {t:'この日に受診して、診断書を依頼する',s:'いま困っていることを自分の言葉で話す',go(){const n=rd('clinicday',Math.max(S.day+1,-30),S.day+1,0);ev(n,'心療内科を受診し、診断書を依頼(保険証の記号・番号も控える)');ev(Math.min(0,n+7),'診断書を受け取る');
+     if(n>-7){add('mind',-5);S.mistakes.push('受診が退職日の直前になり、診断書の準備がぎりぎりになった');S.fb='診断書は退職日に間に合ったが、余裕がなかった。初診の予約が取れないこともあるので、早めの受診が安心。'}
+     else S.fb='医師に、眠れない日や出勤がつらい日のことを話した。療養が必要と判断され、診断書を書いてもらえることになった。'}},
+   {t:'やっぱり受診しない',s:'病院に行くのは気が重い',go(){S.shobyo=false;S.mistakes.push('傷病手当金を考えたのに受診せず、受け取れなかった');S.fb='受診しないと、働けない状態だと証明できず傷病手当金は受け取れない。'}}]
+  .map(c=>({...c,go(){c.go();go(Math.max(S.day,S.lastWork-5));S.scene=J().civil?'kyosai':'bonuscheck'}}))},
+ bonuscheck:{step:'第1章 退職まで',title:()=>J().civil?'退職手当、いくらになる?':'退職金、出るんだっけ?',
+  body:()=>J().civil?`<p>最終出社日の${fd(S.lastWork)}が近づいてきた。公務員の退職手当は法律や条例で決まっているけれど、自己都合だと割合が下がると聞いた。</p>`:`<p>最終出社日の${fd(S.lastWork)}が近づいてきた。そういえば、うちの会社に退職金はあるんだろうか。</p>`,
+  ch:()=>[
+   {t:J().civil?'総務(人事)に退職手当の見込み額と支給日を聞く':'退職金規程を確認して、人事に金額と支払日を聞く',s:J().civil?'退職手当は法律・条例で計算方法が決まっている':'就業規則や退職金規程を読む',go(){S.bonusChecked=true;add('mind',5);if(J().civil){S.fb='公務員の退職手当は勤続年数と退職理由で計算される。自己都合退職だと支給割合が下がる。失業手当がないぶん、退職後の生活費の柱になる。';return}S.fb='退職金は法律で決まったものではなく、会社の規程しだい。ない会社もある。勤続年数や退職理由(自己都合か会社都合か)で金額が変わることも多い。支払日は1〜2か月後が多い。'}},
+   {t:'確認しない',s:'出たらラッキー',go(){S.bonusChecked=false;S.fb='金額も支払日もわからないまま退職日を迎えることになる。生活費の計画が立てにくい。'}}]
+  .map(c=>({...c,go(){c.go();S.bcDone=true;S.scene=J().civil&&!S.kyoSeen?'kyosai':'last'}}))},
+ kyosai:{step:'第1章 退職まで',title:()=>'共済の健康保険、退職後はどうする?',
+  body:()=>`<p>職場の共済担当から「任意継続を希望するなら、退職前に申出書を出してください」と案内があった。</p>
+   <div class="fb">共済組合の任意継続は、退職後も最長2年、共済の健康保険(短期給付)を続けられる制度。期限は退職日から20日以内だが、${rMonth()===3?'3月末で退職する人は2月末までに申し出る':'所属所(職場)で書類を作る必要がある'}など、<b>退職前に準備するのが一般的</b>。国保と保険料を比べてから決めよう。</div>`,
+  ch:()=>[
+   {t:'国保の保険料も調べて比べ、任意継続を申し出る',s:'市区町村で国保の見込み額を聞いてから決める',go(){S.kyoPre=true;ev(S.lastWork-1,'共済組合に任意継続の申出書を提出(所属所経由・退職前)');add('mind',5);S.fb='退職前に申出書を出した。退職後も保険証が切れ目なく使える。掛金は在職中の約2倍が目安。'}},
+   {t:'退職してから考える',s:'今は忙しい',go(){S.kyoPre=false;S.fb='退職後でも国保には入れる。ただ、任意継続は退職前の準備が必要なことが多い。'}}]
+  .map(c=>({...c,go(){c.go();S.kyoSeen=true;S.scene=S.bcDone?'last':'bonuscheck'}}))},
+ last:{step:'第1章 退職まで',title:()=>`最終出社日、${fd(S.lastWork)}`,
+  body:()=>{const m=rMonth();let tax='';
+   if(m<=4){const t=Math.round(taxYear()/12*(5-m));S.taxLump=t;tax=`<p>最後の給料明細を見ると、住民税${man(t)}が一括で引かれる予定だ。1月〜4月に退職すると、5月分までの残りが最後の給料から引かれるのが原則。</p>`}
+   return `<p>デスクを片づけていると、人事から「何か必要な書類はありますか?」と声をかけられた。</p>${tax}`},
+  ch:()=>(J().civil?[
+   {t:'「退職手当の支給日を教えてください」と聞く',s:'失業手当がない分、生活費の計画に必要',go(){S.fb='公務員は雇用保険に入っていないので、離職票は出ない。かわりに退職手当の支給日を押さえておくと、生活費の計画が立てやすい。'}},
+   {t:'「特にないです」と答える',s:'早く帰りたい',go(){S.fb='公務員は雇用保険に入っていないので、離職票は出ない。'}}]:[
+   {t:'「離職票をください」とはっきり頼む',s:'失業手当の手続きに必要な書類',go(){S.fb='正解。離職票は退職後10日ほどで届くのが目安。これがないとハローワークで手続きできない。'}},
+   {t:'「特にないです」と答える',s:'早く帰りたい',go(){S.rirekiDelay=14;add('mind',-5);S.mistakes.push('離職票を頼まず、届くのが約2週間遅れた');S.fb='離職票がなかなか届かない…。会社に問い合わせてやっと発行。手続きが約2週間遅れた。'}}])
+  .map(c=>({...c,go(){c.go();if(S.shobyo&&S.lastWork===0){S.shobyo=false;S.mistakes.push('退職日に出勤したため、退職後の傷病手当金を受け取る条件を満たせなかった');S.fb+=' ただし退職日まで出勤したので、退職後に傷病手当金を受け取り続ける条件を満たせなかった。'}if(S.taxLump){S.save-=S.taxLump;ev(S.lastWork,`最後の給料から住民税${man(S.taxLump)}を一括天引き`)}
+   if(S.lastWork<0)ev(S.lastWork,S.leave?`最終出社日(翌日から有給${S.leave}日)`:'最終出社日');ev(0,'退職日');go(0);S.scene='retireday'}}))},
+ retireday:{step:'退職日',cls:'rday',title:()=>'今日で、退職。',
+  body:()=>{const before=[...S.events].filter(e=>e[0]<0).sort((a,b)=>a[0]-b[0]);
+   return `<div class="rdate"><small>退職日</small>${f(at(0))}</div>
+   <div class="bonusbox"><b>${TK()}</b><p>${S.bonusChecked?'事前に人事へ確認しておいた金額を入れよう。':'確認していなかったが、今日人事から明細を渡された。書かれていた金額を入れよう。'}なければ0のまま。</p>
+   <label class="date">${TK()}(額面)<span class="dsel"><input type="number" id="bonus" inputmode="numeric" min="0" max="9999" step="1" value="${Math.round((S.bonus||0)/10000)}"><span>万円</span></span></label>
+   <p class="hint" id="bonus_r"></p></div>
+   <p>${J().name}として${J().years}年。最後の${S.lastWork<0?'有給休暇の日':'出社日'}が終わった。${J().civil?'共済組合の健康保険':'会社の健康保険'}は今日まで。保険証(資格確認書)は会社に返す。</p>
+   <div class="split"><div><b>ここまで(退職前)</b><ul>${before.map(([d,t])=>`<li>${f(at(d))} ${t}</li>`).join('')||'<li>特になし</li>'}</ul></div>
+   <div><b>明日から(退職後)</b><ul><li>${fd(1)} 会社の健康保険・厚生年金から外れる</li><li>${fd(14)}まで 国保・国民年金の手続き</li><li>${fd(20)}まで 任意継続の申請</li>${J().civil?'<li>公務員なので離職票・失業手当はなし</li>':`<li>${fd(10+S.rirekiDelay)}ごろ 離職票が届く</li><li>${fd(365)}まで 失業手当を受け取れる期間</li>`}</ul></div></div>`},
+  ch:()=>[{t:'退職の翌日へ進む',s:`${fd(1)}、無職1日目`,go(){S.bonus=readBonus();if(S.bonus)ev(0,`退職金${man(S.bonus)}の${S.bonusChecked?'金額を最終確認':'明細を受け取る(事前確認なし)'}`);go(1);S.scene='insurance'}}]},
+ insurance:{step:'第2章 退職直後',title:()=>'健康保険と年金、どうする?',
+  body:()=>`<p>${fd(1)}から、会社の健康保険証は使えない。何もしなければ無保険になる。</p>
+   <div class="rows"><div class="row"><span>任意継続の申請期限</span><b>${J().civil&&S.kyoPre?'退職前に申出済み':fd(20)+(J().civil&&rMonth()===3?'(3月末退職は2月末まで)':'')}</b></div><div class="row"><span>家族の扶養に入る届け出</span><b>${fd(5)}ごろまで(家族の勤務先へ)</b></div><div class="row"><span>国保・国民年金の手続き期限</span><b>${fd(14)}</b></div></div>
+   ${dfield('insday','手続きに行く日',8,1,90)}`,
+  ch:()=>[
+   {t:J().civil?'この日に共済組合の任意継続を申請する':'この日に任意継続を申請する',s:`期限は${fd(20)}`,go(){const n=rd('insday',8,1,90);
+     if(J().civil&&!S.kyoPre&&rMonth()===3){S.insurance='国保';S.mistakes.push('共済の任意継続は3月末退職だと2月末までの申出が必要で、間に合わず国保に');add('mind',-5);ev(n,'共済の任意継続は申出期限切れ→国保と国民年金に切り替え');S.fb='3月末で退職する場合、共済の任意継続は退職前(2月末まで)に申し出る必要があった。しかたなく国保へ。';lateIns(n)}
+     else if(J().civil&&S.kyoPre){S.insurance='任意継続';ev(1,'共済の任意継続組合員になる(退職前に申出済み)');ev(n,'国民年金に切り替え');S.fb='退職前に申し出ていたので、保険はそのまま切れ目なく使える。年金は市区町村で国民年金へ。';if(n>14)S.mistakes.push('国民年金の切り替えが14日の期限より遅れた')}
+     else if(n>20){S.insurance='国保';S.mistakes.push(`任意継続の期限(${fd(20)})を過ぎて申請できず、国保に`);add('mind',-5);ev(n,'任意継続は期限切れ→国保と国民年金に切り替え');S.fb='任意継続は20日を1日でも過ぎると原則入れない。しかたなく国保へ。';lateIns(n)}
+     else{S.insurance='任意継続';ev(n,'任意継続を申請/国民年金に切り替え');S.fb='保険料は会社負担分もかかるので在職中の約2倍が目安。年金は市区町村で国民年金へ。';if(n>14)S.mistakes.push('国民年金の切り替えが14日の期限より遅れた')}}},
+   {t:'この日までに、家族の扶養に入る',s:'家族の勤務先経由で届け出。保険料はかからない',go(){const n=rd('insday',8,1,90);
+     if(!J().civil&&daily()>=3612&&S.reason!=='心身の不調'){S.insurance='国保';S.mistakes.push('失業手当の日額が3,612円以上で扶養に入れず、手続きが遅れた');ev(n,'扶養は対象外→国保と国民年金に切り替え');S.fb='扶養に入れるのは、これからの年収見込みが130万円未満の人。失業手当の日額が3,612円以上だと、受け取っている間は扶養に入れない。国保に入り直した。';lateIns(n)}
+     else{S.insurance='扶養';S.soc=0;ev(n,'家族の勤務先を通じて健康保険の扶養に入る(配偶者なら国民年金は第3号に)');S.fb='扶養に入ると、健康保険料はかからない。配偶者の扶養なら国民年金も第3号被保険者になり、自分で保険料を払わなくてよい。届け出は家族の勤務先が行う。'}}},
+   {t:'この日に国保へ切り替える',s:`期限は${fd(14)}`,go(){const n=rd('insday',8,1,90);S.insurance='国保';ev(n,'国保と国民年金に切り替え');
+     S.fb='国保は前年の所得で保険料が決まるので、初年度は高めになりがち。';lateIns(n)}},
+   {t:'あとでいいや',s:'今は何もしたくない',go(){S.insurance='放置';add('mind',-10);S.save-=SOCIAL;ev(35,'保険証がなく病院で全額自己負担→あわてて国保へ');S.mistakes.push(`${fd(14)}の期限を過ぎて保険を放置し、まとめて請求された`);S.fb='1か月後、歯が痛くなって病院へ。保険証がなく全額自己負担に。後から国保に入ったが、保険料は資格を失った日までさかのぼって請求された。'}}]
+  .map(c=>({...c,go(){c.go();if(S.insurance==='扶養')afterIns();else S.scene='pension'}}))},
+ pension:{step:'第2章 退職直後',title:()=>'国民年金の保険料、どうする?',
+  body:()=>`<p>市区町村の窓口で国民年金に切り替えた。届いた納付書には月1万7,920円(2026年度)とある。収入がないなかで、毎月払えるだろうか。</p>
+   <p class="hint">失業や退職で保険料を払うのが難しいときは「退職(失業)による特例免除」を申請できる。本人の所得を除いて審査してくれる。申請先は市区町村の国民年金窓口で、${J().civil?'退職したことがわかる書類(退職辞令の写しなど)':'離職票か雇用保険受給資格者証の写し'}が必要。</p>`,
+  ch:()=>[
+   {t:'口座振替で払う',s:'将来の年金額は減らない',go(){S.fb='口座振替や前納にすると、少し割引になる。'}},
+   {t:'特例免除を申請する',s:'承認されれば保険料が全額または一部免除',go(){S.soc=Math.max(0,S.soc-18000);ev(S.day+1,'市区町村の窓口で国民年金の特例免除を申請');add('mind',5);S.fb='免除された期間も受給資格期間に数えられ、障害年金なども守られる。将来の年金額は少し減るが、10年以内なら追納できる。'}},
+   {t:'払わずに放っておく',s:'あとで払えばいい',go(){S.soc=Math.max(0,S.soc-18000);add('mind',-5);S.mistakes.push('国民年金を払わず免除も申請しないまま、未納に');S.fb='未納のままだと督促が来る。もし病気やけがで障害が残っても、障害年金を受け取れないおそれがある。払えないときは免除の申請を。'}}]
+  .map(c=>({...c,go(){c.go();afterIns()}}))},
+ freeend:{step:'無料版はここまで',title:()=>'手続きの山場は、このあと',body:()=>freeHTML(),
+  ch:()=>[{t:'同じ設定でもう一度',s:'職業・主人公・退職予定日はそのまま',go(){const sv=S;S=fresh(sv.job,sv.retire,sv.sex,0,undefined,sv.prof);S.scene='reason'}},{t:'登録内容を変えてやり直す',go(){S=fresh(S.job,S.retire,S.sex,0,undefined,S.prof)}}]},
+ /*<full>*/hwcivil:{step:'第3章 ハローワーク',title:()=>'公務員には、失業手当がない',
+  body:()=>`<p>友人に「失業保険もらってる?」と聞かれて気づいた。公務員は原則として雇用保険に入っていないので、ハローワークで失業手当(基本手当)は受け取れない。生活費の頼りは${TK()}と貯金だ。</p>
+   <p class="hint">${TK()}が、もし雇用保険に入っていた場合の失業手当より少ないときは、差額が「失業者の退職手当」として出る仕組みがある(条件あり、このゲームでは計算していない)。</p>
+   ${dfield('hwday','ハローワークに行く日',Math.max(S.day,10)+1,Math.max(S.day,10),330)}`,
+  ch:()=>[
+   {t:'この日にハローワークで求職登録して求人を探す',s:'求人紹介や職業相談、職業訓練は誰でも使える',go(){const n=rd('hwday',S.day+1,S.day,330);go(n);ev(n,'ハローワークで求職登録(失業手当はなし)');S.hwJob=true;S.fb='手当は出ないが、求人の紹介や職業訓練の相談はできる。'}},
+   {t:'ハローワークは使わない',s:'自分で探す',go(){S.fb='公務員だった人にとって、ハローワークは手当のためではなく求人探しの場所になる。'}},
+   ...(S.shobyo&&!S.shobyoDone?[{t:'まず3か月療養する(共済の傷病手当金を受け取る)',s:'月に一度受診し、毎月請求書を出す',go(){const amt=Math.round(J().pay*2/3*3);S.shobyoDone=true;[30,60,90].forEach((d,i)=>ev(S.day+d,`共済の傷病手当金請求書(${i+1}か月分)を提出。本人と医師が記入`));go(S.day+90);addBenefit('傷病手当金(共済・3か月分)',amt,S.day);add('mind',20);S.fb=`3か月、療養に専念した。共済組合の傷病手当金として約${man(amt)}を受け取った(月給の3分の2で推測)。`}}]:[])]
+  .map(c=>({...c,go(){c.go();if(S.bonus&&!S.bonusPaid){go(30);S.preBonus=S.save;const b=bonusCalc(S.bonus,J().years);S.save+=b.net;S.bonusPaid=b.net;ev(30,`${TK()}が振り込まれ、貯金が${man(b.net)}増える`);S.scene='bonus'}else S.scene='seigen'}}))},
+ hellowork:{step:'第3章 ハローワーク',title:()=>'失業手当の手続き、いつ行く?',
+  body:()=>`<p>${fd(S.arr)}、離職票が${S.rirekiDelay?'やっと':''}届いた。失業手当(基本手当)をもらうには、住所地のハローワークで「求職の申込み」が必要。受け取れる期間は原則${fd(365+(S.ext||0))}まで${S.ext?'(療養のぶん延長済み)':''}。</p>${S.shobyo&&!S.shobyoDone?`<p class="hint">傷病手当金を受け取っているなら、先に療養して、元気になってから失業手当の手続きをする道もある。</p>`:''}${dfield('hwday','ハローワークに行く日',Math.max(S.day,S.arr+1),Math.max(S.day,S.arr),330)}`,
+  ch:()=>[
+   {t:'この日にハローワークへ行く',go(){const mn=Math.max(S.day,S.arr),n=rd('hwday',mn+1,mn,330);S.applyDay=n;const late=S.shobyoDone?0:n-(S.arr+1);
+     S.fb='持ち物は、離職票(1と2)、マイナンバーカード(ない場合は通知カードと運転免許証など)、写真2枚(マイナンバーカードを毎回出すなら省略可)、本人名義の通帳かキャッシュカード。手続き後、まず7日間の待期期間。自己都合退職だとさらに1か月の給付制限がある(2025年4月から2か月→1か月に短縮)。';
+     if(late>=14){add('mind',Math.min(15,Math.round(late/2)));S.mistakes.push(`手続きを${late}日遅らせ、手当の開始も遅れた`);S.fb='少し休んで心は回復。ただ、手当は手続きした日から数えるので、そのぶん受け取り開始が遅れる。'}
+     const cap=365+(S.ext||0)-(n+37);if(cap<days()){S.mistakes.push(`受給期間(${fd(365+(S.ext||0))}まで)に間に合わず、手当が最大${Math.max(0,cap)}日分に減った`);S.fb+=` 受け取れる期間は${fd(365)}まで。今からだと全${days()}日分は受け取れない。`}}},
+   {t:'行かない',s:'すぐ次が決まる気がする',go(){S.applyDay=null;S.mistakes.push('ハローワークに行かず、失業手当も再就職手当も0円');S.fb='手続きしなければ1円も受け取れない。再就職手当も、受給資格が決まっていないともらえない。'}}]
+  .map(c=>({...c,go(){c.go();if(S.applyDay!=null){go(S.applyDay);ev(S.applyDay,'ハローワークで求職の申込みと受給資格の決定(離職票・マイナンバーカード・写真・通帳)');ev(S.applyDay+7,'待期7日が終わる');ev(S.applyDay+10,'雇用保険受給者説明会に出る(受給資格者証と失業認定申告書をもらう)')}
+   if(S.bonus&&!S.bonusPaid){go(30);S.preBonus=S.save;const b=bonusCalc(S.bonus,J().years);S.save+=b.net;S.bonusPaid=b.net;ev(30,`退職金が振り込まれ、貯金が${man(b.net)}増える`);S.scene='bonus'}else S.scene='seigen'}})).concat(S.shobyo&&!S.shobyoDone?[{t:'まず3か月療養する(傷病手当金を受け取る)',s:'失業手当の受給期間延長も申請する',go(){const amt=Math.round(J().pay/30*2/3*90);S.shobyoDone=true;S.ext=90;ev(S.day+1,'ハローワークで受給期間の延長を申請(療養のため。離職票・医師の証明など)');[30,60,90].forEach((d,i)=>ev(S.day+d,`傷病手当金の申請書(${i+1}か月分)を提出。本人と医師が記入して健康保険へ郵送`));go(S.day+90);addBenefit('傷病手当金(3か月分)',amt,S.day);add('mind',20);S.fb=`3か月、療養に専念した。傷病手当金として約${man(amt)}を受け取った(月給の3分の2で推測)。受給期間を延長したので、失業手当の権利は残っている。`;}}]:[])},
+ bonus:{step:'第3章 退職後の暮らし',title:()=>`${TK()}が振り込まれた!`,
+  body:()=>{const b=bonusCalc(S.bonus,J().years);return `<p>${fd(30)}、通帳を見ると会社から振り込みがあった。</p>
+   <p class="big up">+${man(b.net)}</p>
+   <div class="rows"><div class="row"><span>${TK()}(額面)</span><b>${yen(S.bonus)}</b></div>
+   <div class="row"><span>退職所得控除(勤続${J().years}年)</span><b>${yen(b.ded)}</b></div>
+   <div class="row"><span>差し引かれた税金(所得税・住民税の推測)</span><b class="dn">-${yen(b.tax)}</b></div>
+   <div class="row"><span>手取り</span><b>${yen(b.net)}</b></div>
+   <div class="row"><span>貯金</span><b>${man(S.preBonus)} → <span class="up">${man(S.save)}</span></b></div></div>
+   <p class="hint">${J().civil?'失業手当がないぶん、これが再就職までの生活費の柱になる。':'退職金をもらっても、失業手当(基本手当)は減らない。'}まとまったお金が入っても、再就職までの生活費として計画的に。</p>`},
+  ch:()=>[{t:'次へ',go(){S.scene='seigen'}}]},
+ seigen:{step:'第3章 ハローワーク',title:()=>S.applyDay==null?'仕事のない日々':'給付制限の1か月、何をする?',
+  body:()=>S.applyDay==null?(J().civil?`<p>手当のない毎日。貯金と${TK()}を取り崩して暮らす。</p>`:`<p>ハローワークには行かなかった。貯金だけが減っていく。</p>`):`<p>${fd(S.applyDay+7)}に待期が終わった。ここから${fd(S.applyDay+37)}ごろまでは給付制限で、手当は出ない。</p>`,
+  ch:()=>S.applyDay==null?[{t:'次へ',go(){go(S.day+30);S.scene='tax'}}]:[
+   {t:'ハローワークの教育訓練を受ける',s:'対象講座の受講で給付制限が解除される',go(){S.training=true;add('mind',5);S.fb='2025年4月以降、離職前1年以内または離職後に対象の教育訓練を受けると給付制限が解除される。この期間から手当が出る。'}},
+   {t:'短期バイトをして、ちゃんと申告する',s:'認定日に働いた日を正直に書く',go(){S.save+=60000;S.fb='働いた日を申告すれば問題なし。収入は貯金の足しになった(推測6万円)。'}},
+   {t:'短期バイトをして、申告しない',s:'バレないでしょ',go(){S.unreported=true;S.mistakes.push('バイトを申告せず不正受給に');S.fb='これは不正受給。発覚すると受け取った額の返還に加え、最大2倍の納付命令(いわゆる3倍返し)になることがある。'}},
+   {t:'とにかく休む',s:'心の回復が先',go(){add('mind',15);S.fb='休むのも立派な選択。心の余裕が戻ってきた。'}}]
+  .map(c=>({...c,go(){c.go();if(S.applyDay!=null){go(S.applyDay+37);ev(startBenefit(),'手当の支給対象が始まる');S.scene='tax'}}}))},
+ tax:{step:'第4章 忘れたころに',title:()=>rMonth()<=5?'6月、住民税の新しい通知が届く':'ポストに住民税の通知が…',
+  body:()=>{const m=rMonth(),y=taxYear();
+   if(m<=5){S.taxNow=Math.round(y*0.5);return `<p>今年度ぶんは${m<=4?'最後の給料から引かれて':'5月で'}終わったはず…と思っていたら、6月に新しい年度の通知。住民税は<strong>前年の所得</strong>にかかるので、働いていた年のぶんがまるごと来る。</p><p class="big dn">年${man(y)}</p><p>(年収×約6%で推測。4回に分けて払う)</p>`}
+   const left=17-m;S.taxNow=Math.round(y/12*left*0.5);
+   return `<p>${m}月に退職したので、来年5月までの残り${left}か月分を自分で払う番がきた(普通徴収)。会社が天引きしてくれていたぶんだ。</p><p class="big dn">${man(y/12*left)}</p><p>(年収×約6%で推測。分割で払う)</p>`},
+  ch:()=>[{t:'払う',go(){S.save-=S.taxNow;add('mind',-10);S.fb=`再就職までに払う分として${man(S.taxNow)}が貯金から減った(推測)。${rMonth()>=6?'6月〜12月の退職なら、最後の給料からまとめて引いてもらう方法もある。':''}`;S.scene=S.save<300000&&!S.housing?'housing':'goal'}}]},
+ housing:{step:'第4章 忘れたころに',title:()=>'このままだと、家賃が払えない',
+  body:()=>`<p>${fd(S.day)}、通帳の残高は${man(S.save)}。来月の家賃を払うと、生活費がほとんど残らない。</p>
+   <p class="hint">住居確保給付金は、離職から2年以内で、収入と預貯金が一定以下の人に、家賃相当額(地域ごとの上限あり)を原則3か月、最長9か月、自治体が大家さんに直接払ってくれる制度。窓口は市区町村の自立相談支援機関。</p>`,
+  ch:()=>[
+   {t:'自立相談支援機関に相談して、住居確保給付金を申請する',s:'求職活動を続けることが条件',go(){S.housing=true;const r=Math.min(expOf(J()).rent||60000,60000);ev(S.day+1,'自立相談支援機関で住居確保給付金を申請(離職がわかる書類・本人確認書類・通帳・賃貸契約書など)');addBenefit(`住居確保給付金(家賃${man(r)}×3か月)`,r*3,S.day+14);add('mind',10);S.fb='家賃は登録した額(上限6万円と仮定、実際は地域ごとに上限がある)。支給中はハローワークでの相談や応募などの求職活動が必要。'}},
+   {t:'実家に頼る',s:'家族に事情を話す',go(){S.housing=true;add('mind',-5);const r=expOf(J()).rent;S.living=Math.max(0,S.living-r);S.fb=`実家に戻って家賃がなくなった。毎月の支出が${man(r)}下がった。`}},
+   {t:'なんとかする',s:'カードの支払いを後回しに…',go(){S.housing=true;add('mind',-15);S.mistakes.push('家賃が払えなくなりそうなのに、使える制度を調べなかった');S.fb='使える制度を知らないまま、ぎりぎりの生活が続いた。'}}]
+  .map(c=>({...c,go(){c.go();S.scene='goal'}}))},
+ goal:{step:'第5章 再就職編',title:()=>'次に、何をしたい?',
+  body:()=>`<p>${fd(S.day)}。少し落ち着いてきた。${S.reason?`「${S.reason}」で辞めた自分は、`:''}次にどこへ向かう?</p>`,
+  ch:()=>[
+   {t:`同じ${J().name}で、条件のいい会社へ`,s:'経験が武器になる',go(){S.goal='同職種';S.base=45}},
+   {t:'思いきって別の業界へ',s:'未経験OKの求人を探す',go(){S.goal='異業種';S.base=80;add('mind',5)}},
+   {t:'まずは職業訓練でスキルを付けてから',s:'公的な職業訓練や、障害福祉サービスの訓練を使う',go(){S.goal='訓練'}}]
+  .map(c=>({...c,go(){c.go();S.fb='';S.scene=S.goal==='訓練'?'trainkind':'method'}}))},
+ trainkind:{step:'第5章 再就職編',title:()=>'どこで訓練する?',
+  body:()=>`<p>訓練といっても、いくつか道がある。体調や働き方の希望に合わせて選べる。</p>
+   <p class="hint">障害福祉サービスは、障害者手帳がなくても、医師の診断書などで市区町村が必要と認めれば使える場合がある。利用には市区町村で「障害福祉サービス受給者証」の申請が必要。</p>`,
+  ch:()=>[
+   {t:'ハロートレーニング(公的職業訓練)',s:'受講料は原則無料(テキスト代などは自己負担)。数か月で資格や技能を身につける',go(){S.base=100;S.training=true;add('mind',5);if(noUI()){const amt=100000*3;ev(S.day+1,'ハローワークで求職者支援訓練に申し込み、職業訓練受講給付金の事前審査を受ける(収入・資産がわかる書類)');addBenefit('職業訓練受講給付金(月10万円×3か月。毎月ハローワークで支給申請)',amt,S.day+30);S.fb='失業手当を受け取れない人は「求職者支援制度」で訓練を受けられ、本人の収入が月8万円以下・世帯収入が月30万円以下・金融資産300万円以下などの条件を満たすと、職業訓練受講給付金(月10万円+通所手当)が出る。訓練は3か月と仮定。';S.scene='method';return}S.fb='受講中は失業手当の給付制限が解除され、条件を満たせば訓練が終わるまで手当が延長されることもある。';S.scene='method'}},
+   {t:'民間スクールの講座を自分で受ける(教育訓練給付金)',s:'国が指定した講座なら、受講料の一部が戻ってくる',go(){S.base=110;S.training=true;S.save-=400000;ev(S.day+1,'指定講座に申し込み、受講料40万円を払う');
+     const ok=!J().civil&&J().years>=1;if(ok){S.eduGrant=true;S.fb='雇用保険に3年以上(はじめて使うなら1年以上)入っていて、退職から1年以内に受講を始めれば教育訓練給付金の対象。特定一般教育訓練なら受講料の40%、資格を取って就職すると+10%で最大50%が戻る(ここでは受講料40万円と仮定)。受講は給付制限の解除にもなる。'}
+     else{S.fb='教育訓練給付金は雇用保険に入っていた人の制度なので、今回は対象外。受講料は全額自己負担になった。';S.mistakes.push('教育訓練給付金の対象外の講座代を全額自己負担')}
+     S.scene='method'}},
+   {t:'就労移行支援(障害福祉サービス)',s:'一般企業への就職をめざして、通所で訓練と就職活動の支援を受ける。原則2年まで',go(){welfare('移行',150,0,9300,'就労移行支援');add('mind',15);S.fb='生活リズムづくり、ビジネスマナー、職場実習、応募書類や面接の練習まで支援してくれる。就職後の定着支援もある。利用料は前年の所得で上限が決まり、ここでは月9,300円と仮定(住民税非課税なら0円)。'}},
+   {t:'就労継続支援A型(障害福祉サービス)',s:'事業所と雇用契約を結んで、支援を受けながら働く',go(){welfare('A型',130,80000,9300,'就労継続支援A型');add('mind',10);S.fb='雇用契約があるので最低賃金以上の給料が出る(ここでは月8万円と仮定)。働きながら一般就労をめざせる。'}},
+   {t:'就労継続支援B型(障害福祉サービス)',s:'雇用契約なしで、自分のペースで作業する',go(){welfare('B型',210,20000,9300,'就労継続支援B型');add('mind',20);S.fb='体調に合わせて通える。収入は給料ではなく「工賃」で、月2万円前後が目安(推測)。一般就労までは時間がかかりやすい。'}}]},
+
+ method:{step:'第5章 再就職編',title:()=>'どうやって探す?',
+  body:()=>`<p>求人を探す方法はいくつかある。</p>`,
+  ch:()=>[
+   {t:'転職エージェントに登録',s:'面談から求人紹介まで',go(){S.method='エージェント';S.d=-10}},
+   {t:'ハローワークの求人と紹介状',s:'窓口で相談しながら',go(){S.method='ハローワーク';S.d=0}},
+   {t:'前の職場の知り合いに声をかける',s:'縁故・リファラル',go(){S.method='知人';S.d=-25}}]
+  .map(c=>({...c,go(){c.go();S.offer=Math.max(S.day+10,(S.applyDay??20)+S.base+S.d-(S.pre?15:0)-14+Math.floor(Math.random()*30));go(S.offer);ev(S.offer,`内定が出る(${S.method}経由)`);S.scene='start'}}))},
+ offerW:{step:'第5章 再就職編',title:()=>`${S.wLabel}に通いはじめた`,
+  body:()=>`<p>${fd(S.wStart)}から、${S.wLabel}の事業所に通いはじめた。${S.wInc?`月${man(S.wInc)}ほどの${S.welfare==='A型'?'給料':'工賃'}が入る。`:'収入はないが、'}利用料は月${yen(S.wFee)}(推測)。</p>
+   ${S.fb2?`<p class="hint">${S.fb2}</p>`:''}<p>就職先の探し方は、事業所の支援員と相談しながら。障害を伝えて働く「障害者雇用枠」と、伝えずに働く「一般枠」のどちらでも応募できる。</p>`,
+  ch:()=>[
+   {t:'障害者雇用枠で応募する',s:'配慮を受けながら働きやすい',go(){S.wFrame='障害者雇用枠';S.d=-15;add('mind',10)}},
+   {t:'一般枠で応募する',s:'求人の数は多い',go(){S.wFrame='一般枠';S.d=0}}]
+  .map(c=>({...c,go(){c.go();S.offer=Math.max(S.day+20,S.wStart+S.base+S.d+Math.floor(Math.random()*40));go(S.offer);ev(S.offer,`内定が出る(${S.wLabel}の支援・${S.wFrame})`);S.scene='start'}}))},
+ start:{step:'第5章 再就職編',title:()=>'内定!入社日はいつにする?',
+  body:()=>`<p>${fd(S.offer)}、内定の連絡が来た。会社からは「入社日はご相談で」と言われている。</p>${dfield('startday','入社日',S.offer+14,S.offer+1,S.offer+120)}
+   <p class="hint">入社日によって、もらえる失業手当(基本手当)と再就職手当の合計が変わります。日付を動かすと上の見込みが変わります。</p>`,
+  ch:()=>[{t:'この日に入社する',go(){finish(rd('startday',S.offer+14,S.offer+1,S.offer+120))}}]},
+ result:{step:'エピローグ',title:()=>`${fd(S.jobDay)}、再就職!`,body:()=>resultHTML(),
+  ch:()=>[{t:'同じ設定でもう一度',s:'職業・主人公・退職予定日はそのまま',go(){const sv=S;S=fresh(sv.job,sv.retire,sv.sex,0,undefined,sv.prof);S.scene='reason'}},{t:'登録内容を変えてやり直す',go(){S=fresh(S.job,S.retire,S.sex,0,undefined,S.prof)}}]}
+ /*</full>*/
+};
+
+function lateIns(n){
+ if(n>14){S.mistakes.push(`国保・国民年金の届け出が期限(${fd(14)})より${n-14}日遅れた`);S.fb+=' 期限を過ぎても加入はできるが、保険料は資格を失った日までさかのぼって請求される。'}
+ if(n>30){S.save-=10000;add('mind',-5);ev(n-3,'保険証がないまま病院へ→いったん全額自己負担');S.fb+=' 無保険の間に病院へ行き、窓口で全額を払うことに(あとで申請すれば一部戻る)。'}
+}
+/*<full>*/function calc(jobDay){
+ const st=startBenefit(),D=days(),dd=daily();
+ let got=0,left=D,saihou=0,why='',flag='';
+ if(st!=null){
+  const cap=Math.max(0,365+(S.ext||0)-st);
+  got=Math.max(0,Math.min(D,cap,jobDay-st));left=D-got;
+  const leftReal=Math.min(left,Math.max(0,cap-Math.max(0,jobDay-st)));
+  const inSeigen=!S.training&&jobDay<S.applyDay+7+30;
+  if(jobDay<S.applyDay+7)why='待期7日の間に就職したため対象外';
+  else if(inSeigen&&S.method==='知人'){why='給付制限中の最初の1か月は、ハローワークか職業紹介事業者の紹介で就職した場合だけが対象。知人経由だったので対象外';flag='chijin'}
+  else if(leftReal>=D*2/3){saihou=Math.round(leftReal*dd*0.7);why='残り日数が3分の2以上 → 残り日数×日額×70%'}
+  else if(leftReal>=D/3){saihou=Math.round(leftReal*dd*0.6);why='残り日数が3分の1以上 → 残り日数×日額×60%'}
+  else why='残り日数が3分の1未満のため対象外';
+  left=leftReal;
+ } else why=J().civil?'公務員は雇用保険の対象外のため、失業手当・再就職手当はなし':'ハローワークで手続きしていないため対象外';
+ if(st!=null&&D===0){why='雇用保険の加入期間が足りず、失業手当も再就職手当も対象外'}
+ let kihon=got*dd,penalty=0;
+ if(S.unreported&&kihon>0){penalty=kihon*3;saihou=0;why='不正受給が発覚し、再就職手当も受け取れなかった'}
+ return {kihon,saihou,got,left,D,dd,why,penalty,st,flag};
+}
+function finish(jobDay){
+ S.jobDay=jobDay;
+ const r=calc(jobDay);
+ if(r.flag==='chijin')S.mistakes.push('給付制限中に知人経由で就職し、再就職手当が対象外に');
+ go(jobDay);
+ S.save+=r.kihon+r.saihou-r.penalty;
+ if(S.welfare){const mo=Math.max(0,(jobDay-S.wStart)/30);S.wNet=Math.round((S.wInc-S.wFee)*mo);S.save+=S.wNet;ev(jobDay-1,`${S.wLabel}の利用を終える(${S.welfare==='移行'?'就職後は定着支援を受けられる':'一般就労へ移行'})`)}
+ S.res=r;
+ ev(jobDay,'新しい会社に入社');
+ if(S.eduGrant){addBenefit('教育訓練給付金(受講料の50%。修了日の翌日から1か月以内に、修了証明書と領収書を持ってハローワークで申請)',200000,jobDay+30,false)}
+ if(r.saihou>0&&(S.goal!=='同職種'||S.welfare)){const amt=Math.round(Math.min(J().pay/30*0.1*180,r.dd*r.left*0.2));addBenefit('就業促進定着手当(入社6か月後の翌日から2か月以内に申請。6か月分の給与明細が必要)',amt,jobDay+190,false);S.teichaku=amt}
+ if(S.applyDay!=null&&r.got>0){let c=0;for(let d=S.applyDay+28;d<jobDay&&c<8;d+=28,c++)ev(d,`失業認定日(${c+1}回目)。求職活動の実績を申告し、約1週間後に手当が振り込まれる`)}
+ if(r.saihou){ev(jobDay+1,`再就職手当を申請(入社翌日から1か月以内。会社に書いてもらう採用証明書と受給資格者証を持ってハローワークへ)`);ev(jobDay+45,`再就職手当が振り込まれる(審査後、申請から1か月ほど)`)}
+ const jd=at(jobDay);
+ const ry=P(S.retire).getFullYear();
+ if(jd.getFullYear()===ry&&jd.getMonth()<11)ev(jobDay+1,'前の会社の源泉徴収票を新しい会社に出す(年末調整用)');
+ else ev(jobDay+1,`${ry}年は年末調整がないので、${ry+1}年2月16日〜3月15日に確定申告(税金が戻る可能性)`);
+ add('mind',S.goal==='同職種'?5:10);
+ S.scene='result';
+}
+/*</full>*/
+function dpick(e){
+ const mn=P(e.min||'1900-01-01'),mx=P(e.max||'2100-12-31');
+ const w=document.createElement('span');w.className='dsel';
+ const mk=(lab,u)=>{const sel=document.createElement('select');sel.setAttribute('aria-label',lab);const sp=document.createElement('span');sp.textContent=u;w.append(sel,sp);return sel};
+ const ys=mk('年','年'),ms=mk('月','月'),ds=mk('日','日');
+ const fill=()=>{const d=P(e.value);
+  ys.innerHTML='';for(let y=mn.getFullYear();y<=mx.getFullYear();y++)ys.add(new Option(y,y));
+  ms.innerHTML='';for(let m=1;m<=12;m++)ms.add(new Option(m,m));
+  ds.innerHTML='';const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();for(let x=1;x<=dim;x++)ds.add(new Option(x,x));
+  ys.value=d.getFullYear();ms.value=d.getMonth()+1;ds.value=d.getDate()};
+ const ch=()=>{const y=+ys.value,m=+ms.value,dim=new Date(y,m,0).getDate();let d=new Date(y,m-1,Math.min(+ds.value,dim));
+  if(d<mn)d=new Date(mn);if(d>mx)d=new Date(mx);e.value=iso(d);fill();e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))};
+ [ys,ms,ds].forEach(x=>x.onchange=ch);
+ e.after(w);fill();
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clampN=(id,min,max,def)=>{const e=document.getElementById(id);const v=e?Math.round(+e.value):NaN;return isNaN(v)?def:Math.max(min,Math.min(max,v))};
+function readProf(){const p=J(),nm=document.getElementById('pf_name');
+ S.prof={...p,name:(nm&&nm.value.replace(/[<>&"'`]/g,'').trim()?nm.value.replace(/[<>&"'`]/g,'').trim().slice(0,20):p.name),age:clampN('pf_age',18,64,p.age),years:clampN('pf_years',0,50,p.years),pay:clampN('pf_pay',10,200,p.pay/10000)*10000,save:clampN('pf_save',0,99999,p.save/10000)*10000,paid:clampN('pf_paid',0,99,p.paid==null?15:p.paid),exp:Object.fromEntries(EXP.map(([k])=>{const e=document.getElementById('ex_'+k),v=e?+e.value:NaN;return [k,isNaN(v)?expOf(p)[k]:Math.round(Math.max(0,Math.min(999,v))*10)*1000]})),
+  civil:!!(JOBS[S.job]&&JOBS[S.job].civil&&nm&&nm.value.trim()===JOBS[S.job].name),desc:S.job>=0&&JOBS[S.job]&&(nm&&nm.value.trim()===JOBS[S.job].name)?JOBS[S.job].desc:'毎日の仕事に、少しずつ限界を感じてきた。'}}
+const readBonus=()=>{const e=document.getElementById('bonus');const v=e?Math.max(0,Math.min(9999,Math.round(+e.value||0))):Math.round((S.bonus||0)/10000);return v*10000};
+const bonusCalc=(amt,yrs)=>{const ded=yrs<=20?Math.max(800000,400000*yrs):8000000+700000*(yrs-20);
+ const taxable=Math.max(0,Math.floor((amt-ded)/2/1000)*1000);
+ const it=taxable<=1950000?taxable*.05:taxable<=3300000?taxable*.1-97500:taxable<=6950000?taxable*.2-427500:taxable<=9000000?taxable*.23-636000:taxable<=18000000?taxable*.33-1536000:taxable*.4-2796000;
+ const tax=Math.round(it*1.021+taxable*.1);return {ded,tax,net:amt-tax}};
+function afterIns(){if(EDITION==='free'){S.scene='freeend';return}/*<full>*/if(J().civil){go(Math.max(S.day,10));S.scene='hwcivil';return}S.arr=10+S.rirekiDelay;ev(S.arr,'離職票が届く');go(S.arr);S.scene='hellowork'/*</full>*/}
+/*<full>*/function addBenefit(name,amt,day,toSave=true){S.extras=S.extras||[];S.extras.push([name,amt,toSave]);if(toSave)S.save+=amt;ev(day,`${name}を受け取る(${man(amt)})`)}
+const noUI=()=>J().civil||J().years<1||S.applyDay==null;
+function welfare(type,base,inc,fee,label){
+ S.welfare=type;S.base=base;S.wInc=inc;S.wFee=fee;S.wLabel=label;
+ const a=S.day+3,b=S.day+33;ev(a,'市区町村の障害福祉窓口で受給者証を申請');ev(b,`受給者証が届き、${label}の利用開始`);S.wStart=b;go(b);
+ if(S.applyDay!=null)S.fb2='失業手当を受けながら利用できるかは「すぐに働ける状態か」の判断によるので、ハローワークに要確認。';
+ S.method='支援事業所';S.d=0;S.scene='offerW';
+}
+/*</full>*/
+const relText=n=>n<0?`退職日の${-n}日前`:n===0?'退職日当日':`退職日の${n}日後`;
+const HINT={
+ tellday:n=>n>-14?'民法の「2週間前」を切っている':n>-30?'就業規則の「1か月前」より短いかも':n<=-90?'かなり早め。気まずい期間が長くなる':'一般的なタイミング',
+ insday:n=>n>20?`任意継続の期限(${fd(20)})を過ぎている`:n>14?`国保・年金の期限(${fd(14)})を過ぎている。任意継続ならまだ間に合う`:'どちらの期限にも間に合う',
+ /*<full>*/hwday:n=>{const st=n+7+(S.training?0:30),cap=365+(S.ext||0)-st;return cap<days()?`受給期間の終わり(${fd(365+(S.ext||0))})までに最大${Math.max(0,cap)}日分しか受け取れない`:`手当の支給対象は${fd(st)}ごろから`},
+ startday:n=>{const r=calc(n);return `この日なら 失業手当${yen(r.kihon)}+再就職手当${yen(r.saihou)}=合計${yen(r.kihon+r.saihou-r.penalty)}(見込み)`}/*</full>*/
+};
+const dfield=(id,label,n,min,max)=>{n=Math.min(max,Math.max(min,n));return `<label class="date">${label}<input type="hidden" class="dpick" id="${id}" value="${iso(at(n))}" min="${iso(at(min))}" max="${iso(at(max))}" data-rel></label><p class="hint" id="${id}_r"></p>`};
+const rd=(id,def,min,max)=>{const e=document.getElementById(id);const n=e&&e.value?dd2(e.value,S.retire):def;return Math.min(max,Math.max(min,n))};
+
+function shareText(){
+ const n=S.mistakes.length;
+ return `退職シミュレーターをやってみた。\n${J().name}で退職して、${S.scene==='freeend'?'健康保険と年金の手続きまで進めた。':`再就職まで${S.jobDay}日。`}\n${n?`つまずいたのは${n}回でした。`:'つまずきゼロで乗り切りました!'}\nあなたは何回つまずく?\n#退職シミュレーター`;
+}
+window.taiShare=async kind=>{
+ const msg=document.getElementById('sharemsg'),text=shareText();
+ try{
+  if(kind==='native'&&navigator.share){await navigator.share({text,url:GAME_URL});return}
+  await navigator.clipboard.writeText(text+'\n'+GAME_URL);msg.textContent='コピーしました。Instagramやほかのアプリに貼り付けて投稿できます。';
+ }catch(e){if(e&&e.name==='AbortError')return;msg.textContent='コピーできませんでした。下の文を長押しして選んでください:\n'+text+' '+GAME_URL}
+};
+function shareHTML(){
+ const text=shareText(),u=encodeURIComponent(GAME_URL);
+ const x=`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${u}`;
+ const line=`https://line.me/R/share?text=${encodeURIComponent(text+'\n'+GAME_URL)}`;
+ return `<div class="share"><h3>結果をシェアする</h3><p>投稿されるのは職業、${S.scene==='freeend'?'':'再就職までの日数、'}つまずいた回数だけです。年齢・月給・貯金は載りません。</p>
+ <div class="sb"><a class="x" href="${x}" target="_blank" rel="noopener">𝕏 でポスト</a><a class="line" href="${line}" target="_blank" rel="noopener">LINEで送る</a>
+ ${navigator.share?`<button type="button" onclick="taiShare('native')">ほかのアプリで共有</button>`:''}<button type="button" onclick="taiShare('copy')">文章をコピー</button></div><p class="done" id="sharemsg" aria-live="polite"></p></div>`;
+}
+function ctaHTML(){
+ /*<full>*/if(EDITION==='full')return `<div class="cta"><h3>次は、あなた自身の数字で</h3>
+ <p>ゲームで登録した内容(${regText()}など)を入れた状態で、計算アプリの完全版が開きます。登録した内容は、あなたのブラウザの中だけで引き継がれます。</p>
+ <div class="lk"><a class="main" href="${FUTAN_URL}${esc(handoff(true))}" target="_blank" rel="noopener">退職の翌年、いくら払う? ↗<small>住民税・健康保険・国民年金と、退職金の税金</small></a>
+ <a class="main" href="${KYUFU_URL}${esc(handoff(true))}" target="_blank" rel="noopener">退職後、使える給付金は? ↗<small>失業手当・傷病手当金・職業訓練の給付金など</small></a>
+ <a href="${NOTE_URL}" target="_blank" rel="noopener">noteの記事に戻る ↗<small>退職後のリスクを最小限に抑える退職方法</small></a></div></div>`;/*</full>*/
+ const extra=[];
+ if(S.reason==='心身の不調')extra.push('体調を崩して辞めるときの傷病手当金の条件と申請の流れ');
+ if(S.welfare)extra.push('就労移行支援など障害福祉サービスの使い方');
+ const n=S.mistakes.length;
+ return `<div class="cta"><h3>${n?`本番で、この${n}つをやらないために`:'次は、あなた自身の数字で'}</h3>
+ <p>ゲームの金額は仮の数字です。実際に退職したときの手順と、自分がもらえるお金の調べ方は、作者が47歳で27年勤めた職場を辞めた経験をもとにnoteの記事にまとめています。${extra.length?`<br>今回のルートに関係する「${extra.join('」「')}」も記事で解説しています。`:''}</p>
+ <div class="lk"><a href="${TRY_URL}${esc(handoff(false))}" target="_blank" rel="noopener">まずは無料で、自分の数字を見てみる ↗<small>登録した内容(${regText()})を入れた状態で、退職した翌年の住民税と国民年金の目安を計算します(計算アプリのお試し版)</small></a>
+ <a class="main" href="${NOTE_URL}" target="_blank" rel="noopener">noteの記事を読む ↗<small>${EDITION==='free'?'このゲームの全編版も、記事の有料部分から遊べます':'退職後のリスクを最小限に抑える退職方法'}</small></a></div></div>`;
+}
+const tlHTML=()=>`<div class="tl">${[...S.events].sort((a,b)=>a[0]-b[0]).map(([d,t])=>t==='退職日'?`<div class="zero"><em>${fd(d)}</em><span>退職日 ここから退職後</span></div>`:`<div><em>${fd(d)}</em><span>${t}</span></div>`).join('')}</div>`;
+const missHTML=ok=>S.mistakes.length?`<div class="fb"><b>今回のつまずき</b><ul>${S.mistakes.map(m=>`<li>${m}${chap(m)}</li>`).join('')}</ul></div>`:`<div class="fb">${ok}</div>`;
+function freeHTML(){
+ const next=J().civil?['失業手当がない公務員の、退職後の生活費',`${TK()}の振り込みと、引かれる税金`]:['ハローワークで失業手当の手続き。行く日で受け取れる額が変わる','給付制限の1か月の過ごし方と、アルバイトの申告'];
+ next.push('忘れたころに届く、住民税の通知','再就職の探し方と、入社日の決め方','受け取った給付の合計と、入社日までの全カレンダー');
+ return `<p>${J().name}として${fd(0)}に退職。会社への伝え方、有給、健康保険、年金の手続きまでを終えた。でも、お金が大きく動くのはここから。</p>
+ <div class="rows"><div class="row"><span>いまの貯金</span><b class="${S.save<0?'dn':''}">${man(S.save)}</b></div>
+ <div class="row"><span>心の余裕</span><b>${Math.max(0,Math.min(100,S.mind))}(${mzone(Math.max(0,Math.min(100,S.mind)))[0]})</b></div>
+ <div class="row"><span>つまずき</span><b>${S.mistakes.length}回</b></div></div>
+ ${missHTML('ここまでは、つまずきなし。')}
+ <div class="step">ここまでのカレンダー</div>${tlHTML()}
+ <div class="cta"><h3>全編版で待っていること</h3><ul>${next.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ ${shareHTML()}
+ ${ctaHTML()}`;
+}
+/*<full>*/function resultHTML(){
+ const r=S.res,ex=(S.extras||[]).reduce((a,x)=>a+x[1],0),tot=r.kihon+r.saihou-r.penalty+ex;
+ return `<p>${J().name}として${fd(0)}に退職。${S.jobDay}日後の${fd(S.jobDay)}、${S.goal==='異業種'?'新しい業界':S.goal==='訓練'?(S.welfare?`${S.wLabel}の支援を受けて見つけた会社(${S.wFrame})`:'訓練で身につけたスキルを活かせる会社'):'同じ職種の会社'}で働きはじめた。</p>
+ <div class="step">受け取った給付の合計(概算)</div>
+ <p class="big ${tot>0?'up':tot<0?'dn':''}">${yen(tot)}</p>
+ <div class="rows">
+  ${J().civil?'':`<div class="row"><span>失業手当(基本手当)の日額(推測)</span><b>${yen(r.dd)}</b></div>
+  <div class="row"><span>失業手当(基本手当) ${r.got}日分 / 最大${r.D}日</span><b>${yen(r.kihon)}</b></div>`}
+  <div class="row"><span>再就職手当</span><b>${yen(r.saihou)}</b></div>
+  ${(S.extras||[]).map(([n,a,ts])=>`<div class="row"><span>${n}</span><b>${yen(a)}</b></div>`).join('')}
+  <div class="row"><span style="color:var(--sub)">${r.why}</span></div>
+  ${r.penalty?`<div class="row dn"><span>不正受給の返還+納付命令</span><b>-${yen(r.penalty)}</b></div>`:''}
+  ${S.bonus?`<div class="row"><span>${TK()}(税引き後・推測)</span><b>${yen(S.bonusPaid||0)}</b></div><div class="row"><span style="color:var(--sub)">${J().civil?'公務員は失業手当がないため、退職手当が退職後の生活費の柱になる':'退職金は失業手当(基本手当)の額には影響しない'}</span></div>`:''}
+  ${S.welfare?`<div class="row"><span>${S.wLabel}の${S.wInc?(S.welfare==='A型'?'給料':'工賃'):''}${S.wInc?'−':''}利用料(推測)</span><b class="${S.wNet<0?'dn':'up'}">${yen(S.wNet||0)}</b></div>`:''}
+  <div class="row"><span>在職中の手取り(推測)</span><b class="up">+${yen(S.earned||0)}</b></div>
+  <div class="row"><span>生活費(家賃・食費・光熱費・通信費・交際費など)</span><b class="dn">-${yen(S.spentLiv||0)}</b></div>
+  <div class="row"><span>退職後の健康保険・年金(推測)</span><b class="dn">-${yen(S.spentSoc||0)}</b></div>
+  <div class="row"><span>入社時の貯金</span><b class="${S.save<0?'dn':''}">${man(S.save)}</b></div>
+  <div class="row"><span>心の余裕(50から始まり、選択で上下)</span><b>${Math.max(0,Math.min(100,S.mind))}(${mzone(Math.max(0,Math.min(100,S.mind)))[0]})</b></div>
+ </div>
+ <div class="step">あなたのカレンダー</div>
+ ${tlHTML()}
+ ${missHTML('つまずきなし。手続きは完璧でした。')}
+ ${shareHTML()}
+ ${ctaHTML()}
+ <div class="memo"><b>計算の前提(推測を含みます)</b><br>
+ 失業手当(基本手当)の日額は「月給÷30×60%」で概算(実際は賃金日額の50〜80%で、年齢別の上限・下限あり。令和8年8月に改定)。
+ 給付日数は自己都合・65歳未満で勤続1年以上10年未満90日、10年以上20年未満120日、20年以上150日(1年未満は対象外として扱う)。生活費は登録した毎月の支出、在職中の手取りは月給の約78%、退職後の保険・年金は月4万円(扶養なら0円、国民年金の免除で約2万円減)、住民税は年収×6%、退職金は退職所得控除(勤続20年まで40万円×年数、最低80万円)を引いた残りの半分に所得税・住民税がかかるとして概算し、退職後30日に振り込まれると仮定、障害福祉サービスの利用料は月9,300円(一般1の上限)、A型の給料は月8万円、B型の工賃は月2万円と仮定、傷病手当金は月給の3分の2、職業訓練受講給付金は月10万円×3か月、教育訓練給付金は受講料40万円の50%、住居確保給付金は登録した家賃(上限6万円)×3か月、就業促進定着手当は新しい給料が1割下がった想定で概算、有給は登録した残り日数(初期値15日)で、土日以外を有給で休む計算。在職中は手取りから毎月の支出を引いた残りが貯金に加わる計算。心の余裕は50から始まり、選んだ行動や出来事で上下するゲーム上の数値(0〜100)で、医学的な指標ではありません。
+ 再就職手当は残り日数が3分の2以上で70%、3分の1以上で60%(日額にも上限あり、ここでは未反映)。<br>
+ <b>くわしい手続きと、もらえる金額の調べ方は note の記事で解説しています。</b><a href="${NOTE_URL}" target="_blank" rel="noopener">記事を開く ↗</a></div>`;
+}/*</full>*/
+
+function render(){
+ const sc=SC[S.scene];
+ const body=sc.body(),ch=sc.ch();
+ hud();
+ document.getElementById('stage').className='card '+(sc.cls||'');
+ document.getElementById('stage').innerHTML=
+ `${S.scene==='intro'?'':avatar(S.scene==='result'||S.scene==='freeend'?'bigav':'')}<div class="step">${sc.step}</div><h2>${sc.title()}</h2><div class="txt">${body}</div>
+  ${S.fb?`<div class="fb">${S.fb}</div>`:''}
+  <div class="ch">${ch.map((c,i)=>`<button data-i="${i}">${c.t}${c.s?`<small>${c.s}</small>`:''}</button>`).join('')}</div>
+  ${H.length?`<button class="back" id="back">← ひとつ前に戻る</button>`:''}`;
+ const inp=document.getElementById('retire');
+ if(inp)inp.onchange=()=>{if(inp.value){S.retire=inp.value;hud()}};
+ document.querySelectorAll('input.dpick').forEach(dpick);
+ const bn=document.getElementById('bonus');
+ if(bn){const up=()=>{const a=readBonus();S.bonus=a;const b=bonusCalc(a,J().years);document.getElementById('bonus_r').textContent=a?`勤続${J().years}年の退職所得控除は${man(b.ded)}。税金は約${man(b.tax)}、手取りは約${man(b.net)}(推測)。${fd(30)}ごろ振り込まれる想定`:'退職金なしで進めます'};bn.oninput=up;up()}
+ document.querySelectorAll('input[data-rel]').forEach(e=>{const up=()=>{const mn=dd2(e.min,S.retire),mx=dd2(e.max,S.retire),n=e.value?Math.min(mx,Math.max(mn,dd2(e.value,S.retire))):mn;
+  document.getElementById(e.id+'_r').textContent=`${fd(n)}・${relText(n)}。${HINT[e.id]?.(n)||''}`};e.oninput=up;up()});
+ const lw=document.getElementById('lastwork');
+ if(lw){const info=()=>{const n=lw.value?Math.min(0,Math.max(S.tellDay,dd2(lw.value,S.retire))):0,w=wdays(n);
+  document.getElementById('lwinfo').textContent=w===0?'有給は使わずに退職日まで働く':w<=PAID()?`有給を${w}日使う${PAID()-w?`(残り${PAID()-w}日は消える)`:'(ぴったり使い切る)'}`:`有給${PAID()}日では${w-PAID()}日足りず、欠勤扱いになる`};
+  lw.oninput=info;info()}
+ document.querySelectorAll('.jb').forEach(b=>b.onclick=()=>{const r=document.getElementById('retire'),j=+b.dataset.job;
+  const prof=j>=0?{...JOBS[j],exp:J().exp,paid:J().paid}:{...J(),civil:false,name:'',desc:'毎日の仕事に、少しずつ限界を感じてきた。'};S=fresh(j,r&&r.value||S.retire,S.sex,0,j,prof);S.listOpen=false;render();if(j<0)document.getElementById('pf_name')?.focus()});
+ const ol=document.getElementById('openlist');
+ if(ol)ol.onclick=()=>{readProf();const r=document.getElementById('retire');if(r&&r.value)S.retire=r.value;S.listOpen=!S.listOpen;render()};
+ const pfr=document.getElementById('pf_r');
+ if(pfr){const up=()=>{readProf();const p=J();pfr.textContent=p.civil?'公務員は原則、雇用保険に入っていないので失業手当(基本手当)は出ません。かわりに法律や条例で決まった退職手当が出ます。':p.years<1?'勤続1年未満だと、自己都合退職では失業手当を受けられないことが多い(このゲームでは受け取れない扱い)。':`この登録だと、失業手当の日額は約${yen(daily())}、給付日数は${days()}日(自己都合・推測)。`;hud()};
+  document.querySelectorAll('.pf').forEach(e=>e.oninput=up);up()}
+ document.querySelectorAll('.sx').forEach(b=>b.onclick=()=>{if(document.getElementById('pf_r'))readProf();const r=document.getElementById('retire');if(r&&r.value)S.retire=r.value;S.sex=b.dataset.sex;render()});
+ const bk=document.getElementById('back');
+ if(bk)bk.onclick=()=>{S=JSON.parse(H.pop());render()};
+ document.querySelectorAll('#stage button[data-i]').forEach(b=>b.onclick=()=>{
+  const prev=S.scene,ps=S.save;H.push(JSON.stringify(S));if(H.length>60)H.shift();S.fb='';ch[+b.dataset.i].go();S.delta=S.scene==='intro'?0:Math.round(S.save-ps);
+  if(S.scene==='intro'||S.scene==='result'||S.scene==='freeend')S.fb='';
+  render();
+  if(S.scene!==prev)document.getElementById('hud').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ });
+}
+const start=d=>{const st=d&&d.st?d.st:d;S=st&&st.scene&&st.retire&&st.events?st:fresh();H=Array.isArray(d?.h)?d.h:[];render()};
+window.claude?.hot?.snapshot?.(()=>({st:S,h:H}));
+const boot=()=>window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+// 全編版だけ、合言葉の確認(taishoku-futan/js/gate.js)を通してから始める
+if(EDITION==='full')window.Gate.open(document.getElementById('stage'),boot);else boot();
+}
+</script>
+</body>
+</html>
